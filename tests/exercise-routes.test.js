@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { exerciseUrl } from '../src/exercise-routes.js';
 import { readExerciseLink } from '../src/exercise-link.js';
 
-const root = 'https://adrianartacho.github.io/InstrumentError/';
+const root = 'https://muk-labs.github.io/Instrumentation/';
 const follow = (target, url, current, extra = {}) => new URL(exerciseUrl(target, { current, url, ...extra }));
 
 test('all exercise URLs stay on the repository subpath and select their mode', () => {

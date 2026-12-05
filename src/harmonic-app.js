@@ -114,7 +114,7 @@ function update() {
   const t = c();
   const progress = deck.progress();
   document.documentElement.lang = lang;
-  document.title = `InstrumentError · ${t[mode]}`;
+  document.title = `Instrumentation · ${t[mode]}`;
   for (const node of document.querySelectorAll('[data-copy]')) node.textContent = t[node.dataset.copy];
   $('harmonic-language').textContent = lang === 'de' ? 'EN' : 'DE';
   $('harmonic-language').setAttribute('aria-label', lang === 'de' ? 'Switch to English' : 'Zu Deutsch wechseln');

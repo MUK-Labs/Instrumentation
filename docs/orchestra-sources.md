@@ -1,6 +1,6 @@
 # Orchestral forces: sources and editorial rules
 
-[Open InstrumentError’s orchestral forces explorer](https://adrianartacho.github.io/InstrumentError/orchestra.html). The edition named for each work is the basis for its instrumentation. The year used for sorting is the composition year, or the end of the composition period when that spans several years. A later revision can be the source for the scoring; the note identifies it.
+[Open Instrumentation’s orchestral forces explorer](https://muk-labs.github.io/Instrumentation/orchestra.html). The edition named for each work is the basis for its instrumentation. The year used for sorting is the composition year, or the end of the composition period when that spans several years. A later revision can be the source for the scoring; the note identifies it.
 
 | Resource | What it can establish | Limits for this catalog |
 | --- | --- | --- |

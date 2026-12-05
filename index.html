@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#173f43">
-  <meta name="description" content="Train your orchestration eye: spot range and notation errors in generated musical examples.">
-  <title>InstrumentError · Instrumentation training</title>
+  <meta name="description" content="Übungen zu Tonumfang und Notation, interaktive Klanglabore und Orchesterbesetzungen mit Quellen und Partituren.">
+  <title>Instrumentation · Übungen, Klanglabore und Orchesterbesetzungen</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=1.6.0">
   <link rel="stylesheet" href="./exercise-menu.css?v=1.9.1">
@@ -81,7 +81,7 @@
     </section>
   </main>
   <dialog id="settings-dialog" class="app-dialog settings-dialog">
-    <div class="dialog-heading"><div><p class="eyebrow">INSTRUMENTERROR</p><h2 data-i18n="yourTraining">Dein Training</h2></div><button class="dialog-close icon-button" aria-label="Schließen">×</button></div>
+    <div class="dialog-heading"><div><p class="eyebrow">INSTRUMENTATION</p><h2 data-i18n="yourTraining">Dein Training</h2></div><button class="dialog-close icon-button" aria-label="Schließen">×</button></div>
     <div class="settings-content">
           <p class="section-label" data-i18n="instrumentFamilies">INSTRUMENTE</p>
           <div id="family-filters" class="family-filters"></div>
@@ -107,7 +107,7 @@
     <p><label><input id="share-fullscreen" type="checkbox"> <span data-i18n="shareFullscreen">Vollbild anbieten</span></label></p>
     <div class="settings-footer"><button id="new-session" class="secondary-button" data-i18n="newSession">Neue Sitzung</button><button class="primary-button dialog-close" data-i18n="backToTraining">Zum Training</button></div>
     <p class="privacy-note" data-i18n="localSave">Fortschritt bleibt in diesem Browser</p>
-    <a href="https://github.com/AdrianArtacho/InstrumentError" target="_blank" rel="noopener">GitHub ↗</a><span class="credits">Adrián Artacho</span>
+    <a href="https://github.com/MUK-Labs/Instrumentation" target="_blank" rel="noopener">GitHub ↗</a><span class="credits">Adrián Artacho</span>
   </dialog>
   <dialog id="details-dialog" class="app-dialog">
     <div class="dialog-heading"><h2 id="details-title"></h2><button class="dialog-close icon-button" aria-label="Schließen">×</button></div>
@@ -116,10 +116,10 @@
     <button class="primary-button dialog-close" data-i18n="backToTraining">Zum Training</button>
   </dialog>
   <dialog id="progress-dialog" class="app-dialog"><div class="dialog-heading"><div><p class="eyebrow" data-i18n="practiceHistory">DEIN TRAINING IM BLICK</p><h2 data-i18n="progress">Fortschritt</h2></div><button class="dialog-close icon-button" aria-label="Schließen">×</button></div><div id="lifetime-stats" class="lifetime-stats"></div><h3 data-i18n="recentRounds">Letzte Aufgaben</h3><div id="round-history" class="round-history"></div><p class="privacy-note" data-i18n="privacy">Nur auf diesem Gerät, in diesem Browser. Kein Konto, keine Übertragung deiner Antworten. Browserdaten zu löschen entfernt auch deinen Fortschritt.</p><button id="export-button" class="secondary-button" data-i18n="export">Fortschritt als JSON exportieren</button></dialog>
-<dialog id="help-dialog" class="app-dialog"><div class="dialog-heading"><div><p class="eyebrow">INSTRUMENTERROR</p><h2 data-i18n="howItWorksTitle">So funktioniert’s</h2></div><button class="dialog-close icon-button" aria-label="Schließen">×</button></div><ol class="help-steps"><li data-i18n="help1">Wähle Instrumente und Fehlerarten für dein Training.</li><li data-i18n="help2">Prüfe die Noten: Korrekt (K) oder fehlerhaft (F)?</li><li data-i18n="help3">Klicke auf Auflösen (Enter). Die Erklärung und eine mögliche Korrektur helfen dir weiter.</li><li data-i18n="help4">Für jede richtige Antwort erhältst du 10 Punkte. Falsche Antworten kommen später noch einmal dran. Sobald alle zehn Aufgaben richtig gelöst sind, kannst du eine neue Runde beginnen.</li></ol><h3 data-i18n="scopeTitle">Die Spielregeln</h3><p data-i18n="scopeLong">Die Aufgaben beziehen sich auf gewöhnliche Spielweisen und konventionelle Notation. Erweiterte Techniken (etwa Multiphonics) sind ausgeschlossen. Eine Aufgabe enthält entweder keinen Fehler oder genau eine der ausgewählten Fehlerarten. Registergrenzen sind nach Instrument und Modell festgelegt; sie sind keine universellen technischen Maxima.</p><p data-i18n="tieScope">Akzente werden hier als neue Anschläge behandelt. Ein Akzent auf einer gebundenen Fortsetzung gilt deshalb in diesem Übungsmodus als Notationskonflikt.</p><h3 data-i18n="keysTitle">Tastatur & Beamer</h3><p data-i18n="keysText">K = korrekt · F = fehlerhaft · Enter = auflösen / weiter. Die Vollbildtaste oben vergrößert die Arbeitsfläche.</p><a class="inline-link" href="./docs/rules.md" target="_blank" rel="noopener" data-i18n="sourcesRules">Quellen & Regeln ↗</a></dialog>
+<dialog id="help-dialog" class="app-dialog"><div class="dialog-heading"><div><p class="eyebrow">INSTRUMENTATION</p><h2 data-i18n="howItWorksTitle">So funktioniert’s</h2></div><button class="dialog-close icon-button" aria-label="Schließen">×</button></div><ol class="help-steps"><li data-i18n="help1">Wähle Instrumente und Fehlerarten für dein Training.</li><li data-i18n="help2">Prüfe die Noten: Korrekt (K) oder fehlerhaft (F)?</li><li data-i18n="help3">Klicke auf Auflösen (Enter). Die Erklärung und eine mögliche Korrektur helfen dir weiter.</li><li data-i18n="help4">Für jede richtige Antwort erhältst du 10 Punkte. Falsche Antworten kommen später noch einmal dran. Sobald alle zehn Aufgaben richtig gelöst sind, kannst du eine neue Runde beginnen.</li></ol><h3 data-i18n="scopeTitle">Die Spielregeln</h3><p data-i18n="scopeLong">Die Aufgaben beziehen sich auf gewöhnliche Spielweisen und konventionelle Notation. Erweiterte Techniken (etwa Multiphonics) sind ausgeschlossen. Eine Aufgabe enthält entweder keinen Fehler oder genau eine der ausgewählten Fehlerarten. Registergrenzen sind nach Instrument und Modell festgelegt; sie sind keine universellen technischen Maxima.</p><p data-i18n="tieScope">Akzente werden hier als neue Anschläge behandelt. Ein Akzent auf einer gebundenen Fortsetzung gilt deshalb in diesem Übungsmodus als Notationskonflikt.</p><h3 data-i18n="keysTitle">Tastatur & Beamer</h3><p data-i18n="keysText">K = korrekt · F = fehlerhaft · Enter = auflösen / weiter. Die Vollbildtaste oben vergrößert die Arbeitsfläche.</p><a class="inline-link" href="./docs/rules.md" target="_blank" rel="noopener" data-i18n="sourcesRules">Quellen & Regeln ↗</a></dialog>
 <dialog id="new-session-dialog" class="app-dialog small-dialog"><div class="dialog-heading"><h2 data-i18n="newSessionQuestion">Neue Sitzung beginnen?</h2><button class="dialog-close icon-button" aria-label="Schließen">×</button></div><p data-i18n="newSessionHint">Die aktuelle Sitzung bleibt im Gesamtfortschritt erhalten. Punkte, Serie und Übungsrunde starten neu.</p><div class="dialog-actions"><button class="secondary-button dialog-close" data-i18n="cancel">Abbrechen</button><button id="confirm-new-session" class="primary-button" data-i18n="startSession">Neue Sitzung starten</button></div></dialog>
-  <noscript><p class="noscript">Please enable JavaScript to use InstrumentError.</p></noscript>
+  <noscript><p class="noscript">Please enable JavaScript to use Instrumentation.</p></noscript>
   <script src="./vendor/vexflow.js"></script>
-  <script type="module" src="./src/app.js?v=1.14.0"></script>
+  <script type="module" src="./src/app.js?v=1.15.0"></script>
 </body>
 </html>

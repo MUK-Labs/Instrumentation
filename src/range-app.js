@@ -113,7 +113,7 @@ function update() {
   const t = copy();
   document.documentElement.lang = lang;
   fullscreen.update(lang);
-  document.title = 'InstrumentError · ' + (constructing ? t.set : t.judge);
+  document.title = 'Instrumentation · ' + (constructing ? t.set : t.judge);
   for (const node of document.querySelectorAll('[data-copy]')) node.textContent = t[node.dataset.copy];
   $('range-language').textContent = lang === 'de' ? 'EN' : 'DE';
   $('range-language').setAttribute('aria-label', lang === 'de' ? 'Switch to English' : 'Zu Deutsch wechseln');

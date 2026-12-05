@@ -173,7 +173,7 @@ function renderDetail() {
 function render() {
   const text = COPY[language];
   document.documentElement.lang = language;
-  document.title = `InstrumentError · ${text.title}`;
+  document.title = `Instrumentation · ${text.title}`;
   for (const element of document.querySelectorAll('[data-copy]')) element.textContent = text[element.dataset.copy];
   const toggle = $('orchestra-language');
   toggle.textContent = language === 'de' ? 'EN' : 'DE';

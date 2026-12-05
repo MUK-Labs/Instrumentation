@@ -109,7 +109,7 @@ function update() {
   const progress = deck.progress();
   document.documentElement.lang = language;
   fullscreen.update(language);
-  document.title = 'InstrumentError · ' + text.current;
+  document.title = 'Instrumentation · ' + text.current;
   document.querySelectorAll('[data-copy]').forEach(node => { node.textContent = text[node.dataset.copy]; });
   $('interval-language').textContent = language === 'de' ? 'EN' : 'DE';
   $('interval-language').setAttribute('aria-label', language === 'de' ? 'Switch to English' : 'Zu Deutsch wechseln');

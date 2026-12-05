@@ -5,7 +5,7 @@ import { FAMILIES, INSTRUMENTS, getInstrument, noteName } from './instruments.js
 import { RULES, getRule, getEligibleInstruments, validateQuestion } from './engine.js?v=1.3.0';
 import { loadState, defaultState, saveState, selectAnswer, resolveAnswer, setQuestion, newSession, aggregateStats } from './session.js?v=1.3.0';
 import { renderScore } from './notation.js?v=1.4.1';
-import { TEXT } from './i18n.js?v=1.8.0';
+import { TEXT } from './i18n.js?v=1.15.0';
 import { createMasteryDeck } from './mastery-deck.js?v=1.8.0';
 import { spotCards } from './spot-cards.js?v=1.8.0';
 import { createExerciseMenu } from './exercise-menu.js?v=1.14.0';
@@ -74,7 +74,7 @@ function updateStorageNotice() {
 }
 function translatePage() {
   document.documentElement.lang = lang();
-  document.title = `InstrumentError · ${lang() === 'de' ? 'Instrumentationsquiz' : 'Orchestration quiz'}`;
+  document.title = `Instrumentation · ${lang() === 'de' ? 'Notationsquiz' : 'Notation quiz'}`;
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   $('language-button').textContent = lang() === 'de' ? 'EN' : 'DE';
   $('language-button').setAttribute('aria-label', lang() === 'de' ? 'Switch to English' : 'Zu Deutsch wechseln');
@@ -422,7 +422,7 @@ $('progress-button').addEventListener('click',()=>{renderProgress();openDialog('
 $('new-session').addEventListener('click',()=>openDialog('new-session-dialog'));
 $('confirm-new-session').addEventListener('click',async()=>{state=newSession(state);decks.clear();makeQuestion();$('new-session-dialog').close();if($('settings-dialog').open)$('settings-dialog').close();updateStats();await drawQuestion();$('question-heading').focus({preventScroll:true});});
 $('export-button').addEventListener('click',()=>{
-  const blob=new Blob([JSON.stringify({app:'InstrumentError',exportedAt:new Date().toISOString(),...state},null,2)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({app:'Instrumentation',exportedAt:new Date().toISOString(),...state},null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob);const link=element('a');link.href=url;link.download=`${t('exportName')}-${new Date().toISOString().slice(0,10)}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 $('share-fullscreen').checked=exercise.fullscreen;

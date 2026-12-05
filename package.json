@@ -1,9 +1,9 @@
 {
-  "name": "instrument-error",
-  "version": "1.14.0",
+  "name": "instrumentation",
+  "version": "1.15.0",
   "private": true,
   "type": "module",
-  "description": "A generated orchestration notation quiz for the browser",
+  "description": "Notation exercises, sound labs, and an orchestral forces explorer",
   "scripts": {
     "test": "node --test tests/*.test.js",
     "start": "python3 -m http.server 8000"

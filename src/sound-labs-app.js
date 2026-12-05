@@ -146,7 +146,7 @@ async function render() {
   if (typeof cleanup === 'function') cleanup();
   cleanup = undefined;
   document.documentElement.lang = language;
-  document.title = `InstrumentError · ${lab ? text[lab] : text.allLabs}`;
+  document.title = `Instrumentation · ${lab ? text[lab] : text.allLabs}`;
   for (const node of document.querySelectorAll('[data-copy]')) node.textContent = text[node.dataset.copy];
   const toggle = $('lab-language');
   toggle.textContent = language === 'de' ? 'EN' : 'DE';

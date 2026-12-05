@@ -1,7 +1,7 @@
 import { noteName } from './instruments.js';
 import { BRASS_INSTRUMENTS, brassResonance } from './lab-brass-model.js?v=1.12.0';
 import { renderBrassDiagram, updateBrassDiagram } from './lab-brass-diagram.js?v=1.12.0';
-import { brassKeyAction, SLIDE_MAX } from './lab-brass-keys.js?v=1.15.2';
+import { brassKeyAction, SLIDE_MAX } from './lab-brass-keys.js?v=1.15.3';
 import { polySpectraUrl } from './lab-spectra.js?v=1.13.0';
 
 const PARTIAL_COUNT = 16;
@@ -25,7 +25,7 @@ const COPY = {
     addedSlide: 'gegenüber Zugposition 1',
     partial: 'Teiltöne', ordinal: n => n + '. Teilton', pedal: 'Grundton (1. Teilton)',
     partialInstruction: 'Wechsle den Teilton, ohne den Griff oder die Zugposition zu ändern.',
-    keys: 'Tastenkürzel', arrowKeys: '↑ ↓ ← → wechseln und spielen', slideKeys: '↑ ↓ Teilton wechseln und spielen · ← → Zug bewegen', digitKeys: '1–9 direkt, 0 = 10', replayKey: 'Leertaste wiederholt',
+    keys: 'Tastenkürzel', arrowKeys: '↑ ↓ ← → wechseln und spielen', slideKeys: '↑ ↓ Teilton wechseln und spielen · ← → Zug bewegen', valveKeys: '1–4 halten: Ventile', tubaDigits: '5–9 und 0: Teiltöne direkt (0 = 10)', digitKeys: '1–9 direkt, 0 = 10', replayKey: 'Leertaste wiederholt',
     play: 'Modellton hören', reference: 'Gleichstufig hören', stop: 'Stopp',
     sounding: 'Aktiver Luftweg', dormant: 'Nicht zugeschaltet',
     routeOpen: 'Alle Ventile offen: Die Luft nimmt den direkten Weg.',
@@ -58,7 +58,7 @@ const COPY = {
     addedSlide: 'compared with first position',
     partial: 'Partials', ordinal: n => `Partial ${n}`, pedal: 'Fundamental (partial 1)',
     partialInstruction: 'Change the partial while keeping the fingering or slide position fixed.',
-    keys: 'Keyboard shortcuts', arrowKeys: '↑ ↓ ← → step and play', slideKeys: '↑ ↓ change and play partial · ← → move slide', digitKeys: '1–9 direct, 0 = 10', replayKey: 'Space replays',
+    keys: 'Keyboard shortcuts', arrowKeys: '↑ ↓ ← → step and play', slideKeys: '↑ ↓ change and play partial · ← → move slide', valveKeys: 'Hold 1–4 for valves', tubaDigits: '5–9 and 0 play partials directly (0 = 10)', digitKeys: '1–9 direct, 0 = 10', replayKey: 'Space replays',
     play: 'Play model pitch', reference: 'Play equal-tempered pitch', stop: 'Stop',
     sounding: 'Connected air path', dormant: 'Inactive tubing',
     routeOpen: 'All valves released: the air takes the direct path.',
@@ -109,6 +109,7 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
   previous.set(container, state);
   const get = selector => container.querySelector(selector);
   const doc = container.ownerDocument;
+  const win = doc.defaultView;
   const number = (value, digits = 1) => value.toLocaleString(language === 'en' ? 'en-GB' : 'de-AT', {
     minimumFractionDigits: digits, maximumFractionDigits: digits,
   });
@@ -158,11 +159,14 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
   const mechanism = get('#wind-mechanism');
   const partialButtons = Array.from(container.querySelectorAll('[data-wind-partial]'));
   const instrumentButtons = Array.from(container.querySelectorAll('[data-wind-instrument]'));
+  const heldValveKeys = new Map();
+  const valveKeyId = event => event.code && event.code !== 'Unidentified' ? event.code : event.key;
   let animationTimer;
   let audioRun = 0;
   let data;
   let settings;
   let hasSlide;
+  let hasValveKeys;
   let title;
 
   function setText(selector, text) {
@@ -175,9 +179,11 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
     const { valveSteps } = BRASS_INSTRUMENTS[id];
     settings = state.settings[id] ??= { pressed: valveSteps.map(() => false), position: 1 };
     hasSlide = valveSteps.length === 0;
+    hasValveKeys = id === 'tuba';
     title = copy.diagram(copy.names[id]);
     for (const button of instrumentButtons) button.setAttribute('aria-pressed', String(button.dataset.windInstrument === id));
-    setText('#wind-key-hint', `${hasSlide ? copy.slideKeys : copy.arrowKeys} · ${copy.digitKeys} · ${copy.replayKey}`);
+    const digitHint = hasValveKeys ? `${copy.valveKeys} · ${copy.tubaDigits}` : copy.digitKeys;
+    setText('#wind-key-hint', `${hasSlide ? copy.slideKeys : copy.arrowKeys} · ${digitHint} · ${copy.replayKey}`);
     setText('#wind-diagram-title', title);
     get('.wind-picture').innerHTML = renderBrassDiagram(id, { ...copy, diagram: title });
     get('#wind-inactive').hidden = hasSlide;
@@ -198,9 +204,16 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
     render();
   }
 
+  function activeValves() {
+    const held = new Set(heldValveKeys.values());
+    return settings.pressed.map((down, index) => down || held.has(index));
+  }
+
   function render() {
-    data = brassResonance(state.instrument, { ...settings, partial: state.partial });
-    const pressed = settings.pressed.flatMap((down, i) => down ? [i + 1] : []);
+    const valves = activeValves();
+    const configuration = { ...settings, pressed: valves };
+    data = brassResonance(state.instrument, { ...configuration, partial: state.partial });
+    const pressed = valves.flatMap((down, i) => down ? [i + 1] : []);
     const route = hasSlide ? copy.slideRoute(settings.position)
       : pressed.length === 0 ? copy.routeOpen
       : pressed.length === 1 ? copy.routeOne(pressed[0]) : copy.routeMore(pressed.join(' + '));
@@ -208,7 +221,12 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
       get('#wind-slide').setAttribute('aria-valuetext', route);
       setText('#wind-position', `${settings.position} / ${SLIDE_MAX}`);
     } else {
-      settings.pressed.forEach((down, i) => get(`[data-wind-valve="${i}"]`).setAttribute('aria-pressed', String(down)));
+      valves.forEach((down, i) => {
+        const button = get(`[data-wind-valve="${i}"]`);
+        button.setAttribute('aria-pressed', String(down));
+        if (hasValveKeys && state.shortcuts) button.setAttribute('aria-keyshortcuts', String(i + 1));
+        else button.removeAttribute('aria-keyshortcuts');
+      });
       get('#wind-release').disabled = pressed.length === 0;
     }
     for (const button of partialButtons) {
@@ -216,14 +234,14 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
       button.setAttribute('aria-pressed', String(current));
       button.tabIndex = current || !state.shortcuts ? 0 : -1;
     }
-    updateBrassDiagram(figure, state.instrument, settings, `${title}. ${route}`);
+    updateBrassDiagram(figure, state.instrument, configuration, `${title}. ${route}`);
     setText('#wind-route-status', route);
     setText('#wind-selection', `${copy.frequency} · ${copy.ordinal(state.partial)}`);
     setText('#wind-length', `${number(data.length, 3)} m`);
     setText('#wind-added', `+${number(data.addedLength * 100)} cm ${hasSlide ? copy.addedSlide : copy.added}`);
     setText('#wind-frequency', `${number(data.frequency)} Hz`);
     setText('#wind-pitch', copy.compares(noteName(data.targetMidi, language), sign(data.pitchCents)));
-    get('#wind-spectrum').href = brassSpectrumUrl(state.instrument, { ...settings, partial: state.partial }, language);
+    get('#wind-spectrum').href = brassSpectrumUrl(state.instrument, { ...configuration, partial: state.partial }, language);
     setText('#wind-error-label', hasSlide ? copy.slideSteps : copy.valveError);
     setText('#wind-error', hasSlide ? (data.semitones ? `−${data.semitones}` : '0') : sign(data.valveCents));
     setText('#wind-error-note', hasSlide ? copy.semitones : `¢ · ${copy.ideal}`);
@@ -238,6 +256,28 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
     stop();
     clearTimeout(animationTimer);
     figure.classList.remove('wind-sounding');
+  }
+
+  function updateHeldValves(change) {
+    const before = activeValves();
+    change();
+    if (activeValves().some((down, index) => down !== before[index])) {
+      cancelAudio();
+      render();
+    }
+  }
+
+  function releaseHeldValves() {
+    if (heldValveKeys.size) updateHeldValves(() => heldValveKeys.clear());
+  }
+
+  function listenForRelease(event) {
+    const key = valveKeyId(event);
+    if (heldValveKeys.has(key)) updateHeldValves(() => heldValveKeys.delete(key));
+  }
+
+  function releaseWhenHidden() {
+    if (doc.hidden) releaseHeldValves();
   }
 
   async function listen(frequency) {
@@ -267,6 +307,7 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
   panel.addEventListener('click', event => {
     const choice = event.target.closest('[data-wind-instrument]');
     if (choice && choice.dataset.windInstrument !== state.instrument) {
+      heldValveKeys.clear();
       cancelAudio();
       state.instrument = choice.dataset.windInstrument;
       renderInstrument();
@@ -291,6 +332,7 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
       // The reset becomes disabled; return focus to a valve so shortcuts still work.
       if (doc.activeElement === get('#wind-release')) get('[data-wind-valve="0"]').focus({ preventScroll: true });
       settings.pressed.fill(false);
+      heldValveKeys.clear();
     } else return;
     cancelAudio();
     render();
@@ -300,6 +342,7 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
   });
   get('#wind-shortcuts').addEventListener('change', event => {
     state.shortcuts = event.target.checked;
+    if (!state.shortcuts) releaseHeldValves();
     render();
   });
   get('#wind-play').addEventListener('click', () => listen(data.frequency));
@@ -310,14 +353,29 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
     if (!state.shortcuts || doc.querySelector('dialog[open]')) return;
     if (event.target !== doc && event.target !== doc.body && event.target !== doc.documentElement && !panel.contains(event.target)) return;
     const action = brassKeyAction(event, state.partial, {
-      max: PARTIAL_COUNT, slidePosition: hasSlide ? settings.position : undefined,
+      max: PARTIAL_COUNT, slidePosition: hasSlide ? settings.position : undefined, valveKeys: hasValveKeys,
     });
     if (!action) return;
     event.preventDefault();
-    if (action.position !== undefined) setSlidePosition(action.position);
+    if (action.valve !== undefined) {
+      const key = valveKeyId(event);
+      if (!event.repeat && !heldValveKeys.has(key)) updateHeldValves(() => heldValveKeys.set(key, action.valve));
+    } else if (action.position !== undefined) setSlidePosition(action.position);
     else if (action.play) selectPartial(action.partial, partialButtons.includes(doc.activeElement));
   }
   doc.addEventListener('keydown', handleKey);
+  doc.addEventListener('keyup', listenForRelease, true);
+  doc.addEventListener('visibilitychange', releaseWhenHidden);
+  win.addEventListener('blur', releaseHeldValves);
+  win.addEventListener('pagehide', releaseHeldValves);
   renderInstrument();
-  return { destroy() { doc.removeEventListener('keydown', handleKey); cancelAudio(); } };
+  return { destroy() {
+    doc.removeEventListener('keydown', handleKey);
+    doc.removeEventListener('keyup', listenForRelease, true);
+    doc.removeEventListener('visibilitychange', releaseWhenHidden);
+    win.removeEventListener('blur', releaseHeldValves);
+    win.removeEventListener('pagehide', releaseHeldValves);
+    heldValveKeys.clear();
+    cancelAudio();
+  } };
 }

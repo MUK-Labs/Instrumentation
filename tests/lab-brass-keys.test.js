@@ -72,3 +72,18 @@ test('with slide focus, bounded shortcuts never fall through and move the wrong 
   assert.deepEqual(brassKeyAction(key('ArrowRight'), 5, { slidePosition: 7 }), { position: 7 });
   assert.equal(brassKeyAction(key('End'), 5, { slidePosition: 2 }), null);
 });
+
+test('tuba reserves digits 1–4 for valves and keeps arrows and other digits for partials', () => {
+  const options = { valveKeys: true };
+  for (const [index, key] of [...'1234'].entries()) {
+    assert.deepEqual(brassKeyAction(press(key, { code: `Digit${key}` }), 7, options), { valve: index });
+    assert.deepEqual(brassKeyAction(press(key, { code: `Numpad${key}` }), 7, options), { valve: index });
+    assert.deepEqual(brassKeyAction(press(key), 7), sounds(Number(key)));
+  }
+  assert.deepEqual(brassKeyAction(press('ArrowUp'), 3, options), sounds(4));
+  assert.deepEqual(brassKeyAction(press('ArrowLeft'), 4, options), sounds(3));
+  assert.deepEqual(brassKeyAction(press('5'), 3, options), sounds(5));
+  assert.deepEqual(brassKeyAction(press('0'), 3, options), sounds(10));
+  assert.equal(brassKeyAction(press('4', { ctrlKey: true }), 3, options), null);
+  assert.equal(brassKeyAction(press('4', { target: { isContentEditable: true } }), 3, options), null);
+});

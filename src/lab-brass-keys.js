@@ -8,7 +8,7 @@ const ACTIVATE = 'a, button, input, summary, audio[controls], video[controls], [
 export const SLIDE_MAX = 7;
 
 /** Return a lab shortcut action. Null leaves the key to the browser. */
-export function brassKeyAction(event, currentPartial, { min = 1, max = 16, slidePosition } = {}) {
+export function brassKeyAction(event, currentPartial, { min = 1, max = 16, slidePosition, valveKeys = false } = {}) {
   if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return null;
 
   const { key, repeat, target } = event;
@@ -16,6 +16,8 @@ export function brassKeyAction(event, currentPartial, { min = 1, max = 16, slide
   const input = closest('input');
   const range = input?.type === 'range' || closest('[role="slider"]');
   if (target?.isContentEditable || closest(EDITOR) || (input && !range)) return null;
+
+  if (valveKeys && /^[1-4]$/.test(key)) return { valve: Number(key) - 1 };
 
   let partial;
   if (DIRECTIONS.has(key)) {

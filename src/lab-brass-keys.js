@@ -8,7 +8,7 @@ const ACTIVATE = 'a, button, input, summary, audio[controls], video[controls], [
 export const SLIDE_MAX = 7;
 
 /** Return a lab shortcut action. Null leaves the key to the browser. */
-export function brassKeyAction(event, currentPartial, { min = 1, max = 16, slidePosition, valveKeys = false } = {}) {
+export function brassKeyAction(event, currentPartial, { min = 1, max = 16, slidePosition, valveCount = 0 } = {}) {
   if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return null;
 
   const { key, repeat, target } = event;
@@ -17,7 +17,8 @@ export function brassKeyAction(event, currentPartial, { min = 1, max = 16, slide
   const range = input?.type === 'range' || closest('[role="slider"]');
   if (target?.isContentEditable || closest(EDITOR) || (input && !range)) return null;
 
-  if (valveKeys && /^[1-4]$/.test(key)) return { valve: Number(key) - 1 };
+  const digit = /^[0-9]$/.test(key) ? Number(key) : undefined;
+  if (digit > 0 && digit <= valveCount) return { valve: digit - 1 };
 
   let partial;
   if (DIRECTIONS.has(key)) {
@@ -32,8 +33,8 @@ export function brassKeyAction(event, currentPartial, { min = 1, max = 16, slide
     if (trombone && (partial < min || partial > max)) return { partial: currentPartial, play: false };
   } else if (repeat) {
     return null;
-  } else if (/^[0-9]$/.test(key)) {
-    partial = Number(key) || 10;
+  } else if (digit !== undefined) {
+    partial = digit || 10;
   } else if ((key === ' ' || key === 'Spacebar') && !closest(ACTIVATE)) {
     partial = currentPartial;
   }

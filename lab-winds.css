@@ -139,3 +139,15 @@
 @media (721px <= width <= 1000px) {
   .wind-partials { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+.wind-visuals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(5.5rem, 19%, 8.5rem);
+  gap: clamp(.45rem, 1.3vw, 1rem);
+  align-items: start;
+}
+.wind-view { min-width: 0; }
+@media (max-width: 500px) {
+  .wind-visuals { gap: .45rem; }
+  .wind-view .wind-metrics { grid-template-columns: minmax(0, 1fr); }
+}

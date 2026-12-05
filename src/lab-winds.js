@@ -1,7 +1,8 @@
 import { noteName } from './instruments.js';
 import { BRASS_INSTRUMENTS, brassResonance } from './lab-brass-model.js?v=1.12.0';
 import { renderBrassDiagram, updateBrassDiagram } from './lab-brass-diagram.js?v=1.12.0';
-import { brassKeyAction, SLIDE_MAX } from './lab-brass-keys.js?v=1.15.3';
+import { brassKeyAction, SLIDE_MAX } from './lab-brass-keys.js?v=1.15.4';
+import { renderBrassPitchLadder } from './lab-brass-pitch.js?v=1.15.4';
 import { polySpectraUrl } from './lab-spectra.js?v=1.13.0';
 
 const PARTIAL_COUNT = 16;
@@ -25,14 +26,14 @@ const COPY = {
     addedSlide: 'gegenüber Zugposition 1',
     partial: 'Teiltöne', ordinal: n => n + '. Teilton', pedal: 'Grundton (1. Teilton)',
     partialInstruction: 'Wechsle den Teilton, ohne den Griff oder die Zugposition zu ändern.',
-    keys: 'Tastenkürzel', arrowKeys: '↑ ↓ ← → wechseln und spielen', slideKeys: '↑ ↓ Teilton wechseln und spielen · ← → Zug bewegen', valveKeys: '1–4 halten: Ventile', tubaDigits: '5–9 und 0: Teiltöne direkt (0 = 10)', digitKeys: '1–9 direkt, 0 = 10', replayKey: 'Leertaste wiederholt',
+    keys: 'Tastenkürzel', arrowKeys: '↑ ↓ ← → wechseln und spielen', slideKeys: '↑ ↓ Teilton wechseln und spielen · ← → Zug bewegen', valveKeys: n => `1–${n} halten: Ventile`, directPartials: n => `${n+1}–9 und 0: Teiltöne direkt (0 = 10)`, digitKeys: '1–9 direkt, 0 = 10', replayKey: 'Leertaste wiederholt',
     play: 'Modellton hören', reference: 'Gleichstufig hören', stop: 'Stopp',
     sounding: 'Aktiver Luftweg', dormant: 'Nicht zugeschaltet',
     routeOpen: 'Alle Ventile offen: Die Luft nimmt den direkten Weg.',
     routeOne: n => `Ventil ${n} gedrückt: Sein Zusatzrohr liegt im Luftweg.`,
     routeMore: ns => `Ventile ${ns} gedrückt: Ihre Zusatzrohre liegen nacheinander im Luftweg.`,
     length: 'Wirksame Rohrlänge', added: 'gegenüber offen', frequency: 'Modellton', valveError: 'Ventil-Abweichung', ideal: 'gegenüber idealer Ventillänge',
-    compares: (note, cents) => `Klingend: ${note} ${cents} Cent gegen gleichstufig`,
+    compares: (note, cents) => `Zum Halbtonraster: ${note} ${cents} Cent`,
     slideSteps: 'Absenkung durch Zug', semitones: 'Halbtöne',
     explore: 'Probiere 1 + 3. Warum addieren sich die Halbtonschritte nicht ganz?',
     open: 'Ohne Ventile hörst du den gewählten Teilton der offenen Naturtonreihe.',
@@ -58,14 +59,14 @@ const COPY = {
     addedSlide: 'compared with first position',
     partial: 'Partials', ordinal: n => `Partial ${n}`, pedal: 'Fundamental (partial 1)',
     partialInstruction: 'Change the partial while keeping the fingering or slide position fixed.',
-    keys: 'Keyboard shortcuts', arrowKeys: '↑ ↓ ← → step and play', slideKeys: '↑ ↓ change and play partial · ← → move slide', valveKeys: 'Hold 1–4 for valves', tubaDigits: '5–9 and 0 play partials directly (0 = 10)', digitKeys: '1–9 direct, 0 = 10', replayKey: 'Space replays',
+    keys: 'Keyboard shortcuts', arrowKeys: '↑ ↓ ← → step and play', slideKeys: '↑ ↓ change and play partial · ← → move slide', valveKeys: n => `Hold 1–${n} for valves`, directPartials: n => `${n+1}–9 and 0 play partials directly (0 = 10)`, digitKeys: '1–9 direct, 0 = 10', replayKey: 'Space replays',
     play: 'Play model pitch', reference: 'Play equal-tempered pitch', stop: 'Stop',
     sounding: 'Connected air path', dormant: 'Inactive tubing',
     routeOpen: 'All valves released: the air takes the direct path.',
     routeOne: n => `Valve ${n} pressed: its extra tube is in the air path.`,
     routeMore: ns => `Valves ${ns} pressed: their extra tubes are connected in sequence.`,
     length: 'Effective tube length', added: 'compared with open', frequency: 'Model pitch', valveError: 'Valve deviation', ideal: 'from the ideal valve length',
-    compares: (note, cents) => `Sounding: ${note} ${cents} cents relative to equal temperament`,
+    compares: (note, cents) => `Against 12-tone equal temperament: ${note} ${cents} cents`,
     slideSteps: 'Pitch drop from slide', semitones: 'semitones',
     explore: 'Try 1 + 3. Why don’t the semitones add up exactly?',
     open: 'With the valves released, you hear the selected partial of the open harmonic series.',
@@ -133,16 +134,21 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
       </section>
       <section class="lab-stage wind-stage" aria-labelledby="wind-diagram-title">
         <h2 id="wind-diagram-title"></h2>
-        <figure class="wind-figure">
-          <div class="wind-picture"></div>
-          <figcaption class="wind-legend"><span><i></i>${copy.sounding}</span><span id="wind-inactive"><i></i>${copy.dormant}</span></figcaption>
-        </figure>
-        <p id="wind-route-status" class="wind-route-status" role="status"></p>
-        <dl class="lab-metrics wind-metrics">
-          <div><dt>${copy.length}</dt><dd id="wind-length"></dd><dd id="wind-added" class="wind-meta"></dd></div>
-          <div><dt id="wind-selection" aria-live="polite"></dt><dd id="wind-frequency"></dd><dd id="wind-pitch" class="wind-meta"></dd></div>
-          <div><dt id="wind-error-label"></dt><dd id="wind-error"></dd><dd id="wind-error-note" class="wind-meta"></dd></div>
-        </dl>
+        <div class="wind-visuals">
+          <div class="wind-view">
+            <figure class="wind-figure">
+              <div class="wind-picture"></div>
+              <figcaption class="wind-legend"><span><i></i>${copy.sounding}</span><span id="wind-inactive"><i></i>${copy.dormant}</span></figcaption>
+            </figure>
+            <p id="wind-route-status" class="wind-route-status" role="status"></p>
+            <dl class="lab-metrics wind-metrics">
+              <div><dt>${copy.length}</dt><dd id="wind-length"></dd><dd id="wind-added" class="wind-meta"></dd></div>
+              <div><dt id="wind-selection" aria-live="polite"></dt><dd id="wind-frequency"></dd><dd id="wind-pitch" class="wind-meta"></dd></div>
+              <div><dt id="wind-error-label"></dt><dd id="wind-error"></dd><dd id="wind-error-note" class="wind-meta"></dd></div>
+            </dl>
+          </div>
+          <div id="wind-pitch-ladder"></div>
+        </div>
         <div class="lab-actions">
           <button class="primary-button" type="button" id="wind-play">${copy.play}</button>
           <button class="secondary-button" type="button" id="wind-reference">${copy.reference}</button>
@@ -166,7 +172,7 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
   let data;
   let settings;
   let hasSlide;
-  let hasValveKeys;
+  let pitchScale;
   let title;
 
   function setText(selector, text) {
@@ -179,10 +185,14 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
     const { valveSteps } = BRASS_INSTRUMENTS[id];
     settings = state.settings[id] ??= { pressed: valveSteps.map(() => false), position: 1 };
     hasSlide = valveSteps.length === 0;
-    hasValveKeys = id === 'tuba';
+    pitchScale = {
+      minFrequency: brassResonance(id, { pressed: valveSteps.map(() => true), position: SLIDE_MAX, partial: 1 }).frequency,
+      maxFrequency: brassResonance(id, { partial: PARTIAL_COUNT }).frequency,
+    };
     title = copy.diagram(copy.names[id]);
     for (const button of instrumentButtons) button.setAttribute('aria-pressed', String(button.dataset.windInstrument === id));
-    const digitHint = hasValveKeys ? `${copy.valveKeys} · ${copy.tubaDigits}` : copy.digitKeys;
+    const count = valveSteps.length;
+    const digitHint = count ? `${copy.valveKeys(count)} · ${copy.directPartials(count)}` : copy.digitKeys;
     setText('#wind-key-hint', `${hasSlide ? copy.slideKeys : copy.arrowKeys} · ${digitHint} · ${copy.replayKey}`);
     setText('#wind-diagram-title', title);
     get('.wind-picture').innerHTML = renderBrassDiagram(id, { ...copy, diagram: title });
@@ -224,7 +234,7 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
       valves.forEach((down, i) => {
         const button = get(`[data-wind-valve="${i}"]`);
         button.setAttribute('aria-pressed', String(down));
-        if (hasValveKeys && state.shortcuts) button.setAttribute('aria-keyshortcuts', String(i + 1));
+        if (state.shortcuts) button.setAttribute('aria-keyshortcuts', String(i + 1));
         else button.removeAttribute('aria-keyshortcuts');
       });
       get('#wind-release').disabled = pressed.length === 0;
@@ -240,6 +250,10 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
     setText('#wind-length', `${number(data.length, 3)} m`);
     setText('#wind-added', `+${number(data.addedLength * 100)} cm ${hasSlide ? copy.addedSlide : copy.added}`);
     setText('#wind-frequency', `${number(data.frequency)} Hz`);
+    get('#wind-pitch-ladder').innerHTML = renderBrassPitchLadder({
+      ...pitchScale, fundamental: data.frequency / state.partial, partial: state.partial,
+      count: PARTIAL_COUNT, language,
+    });
     setText('#wind-pitch', copy.compares(noteName(data.targetMidi, language), sign(data.pitchCents)));
     get('#wind-spectrum').href = brassSpectrumUrl(state.instrument, { ...configuration, partial: state.partial }, language);
     setText('#wind-error-label', hasSlide ? copy.slideSteps : copy.valveError);
@@ -353,7 +367,7 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
     if (!state.shortcuts || doc.querySelector('dialog[open]')) return;
     if (event.target !== doc && event.target !== doc.body && event.target !== doc.documentElement && !panel.contains(event.target)) return;
     const action = brassKeyAction(event, state.partial, {
-      max: PARTIAL_COUNT, slidePosition: hasSlide ? settings.position : undefined, valveKeys: hasValveKeys,
+      max: PARTIAL_COUNT, slidePosition: hasSlide ? settings.position : undefined, valveCount: settings.pressed.length,
     });
     if (!action) return;
     event.preventDefault();

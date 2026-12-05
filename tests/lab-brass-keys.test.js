@@ -73,17 +73,21 @@ test('with slide focus, bounded shortcuts never fall through and move the wrong 
   assert.equal(brassKeyAction(key('End'), 5, { slidePosition: 2 }), null);
 });
 
-test('tuba reserves digits 1–4 for valves and keeps arrows and other digits for partials', () => {
-  const options = { valveKeys: true };
-  for (const [index, key] of [...'1234'].entries()) {
-    assert.deepEqual(brassKeyAction(press(key, { code: `Digit${key}` }), 7, options), { valve: index });
-    assert.deepEqual(brassKeyAction(press(key, { code: `Numpad${key}` }), 7, options), { valve: index });
-    assert.deepEqual(brassKeyAction(press(key), 7), sounds(Number(key)));
+test('only the numbered valves present on each instrument take over partial shortcuts', () => {
+  for (const options of [{ valveCount: 3 }, { valveCount: 4 }, { valveCount: 0, slidePosition: 2 }]) {
+    const { valveCount } = options;
+    for (const key of '1234567890') {
+      const digit = Number(key);
+      const expected = digit > 0 && digit <= valveCount ? { valve: digit - 1 } : sounds(digit || 10);
+      for (const code of ['Digit' + key, 'Numpad' + key]) {
+        assert.deepEqual(brassKeyAction(press(key, { code }), 7, options), expected);
+      }
+    }
+    assert.deepEqual(brassKeyAction(press('ArrowUp'), 3, options), sounds(4));
+    assert.deepEqual(brassKeyAction(press('ArrowLeft'), 4, options), valveCount ? sounds(3) : { position: 1 });
+    assert.equal(brassKeyAction(press('1', { ctrlKey: true }), 3, options), null);
+    assert.equal(brassKeyAction(press('1', { target: { isContentEditable: true } }), 3, options), null);
   }
-  assert.deepEqual(brassKeyAction(press('ArrowUp'), 3, options), sounds(4));
-  assert.deepEqual(brassKeyAction(press('ArrowLeft'), 4, options), sounds(3));
-  assert.deepEqual(brassKeyAction(press('5'), 3, options), sounds(5));
-  assert.deepEqual(brassKeyAction(press('0'), 3, options), sounds(10));
-  assert.equal(brassKeyAction(press('4', { ctrlKey: true }), 3, options), null);
-  assert.equal(brassKeyAction(press('4', { target: { isContentEditable: true } }), 3, options), null);
+  assert.deepEqual(brassKeyAction(press('3', { repeat: true }), 7, { valveCount: 3 }), { valve: 2 });
+  assert.equal(brassKeyAction(press('4', { repeat: true }), 7, { valveCount: 3 }), null);
 });

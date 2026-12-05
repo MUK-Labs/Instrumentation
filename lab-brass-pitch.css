@@ -1,0 +1,59 @@
+.brass-pitch-ladder {
+  display: grid;
+  justify-items: center;
+  gap: .22rem;
+  margin: 0;
+  padding: .5rem .3rem;
+  color: var(--ink);
+  text-align: center;
+  background: #f0f4ee;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.brass-pitch-caption,
+.brass-pitch-base {
+  display: grid;
+  justify-items: center;
+  gap: .08rem;
+  min-width: 0;
+}
+
+.brass-pitch-kind {
+  font-size: .68rem;
+  line-height: 1.15;
+  color: #526661;
+}
+
+.brass-pitch-note {
+  font-size: 1rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.brass-pitch-cents {
+  color: #526661;
+  font-size: .68rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.brass-pitch-ladder > .brass-pitch-scale {
+  width: 100%;
+  height: clamp(8.5rem, 16vw, 11rem);
+  overflow: visible;
+}
+
+.brass-pitch-rail,
+.brass-pitch-tick {
+  stroke: #728c83;
+  stroke-linecap: round;
+  stroke-width: 1;
+}
+
+.brass-pitch-octave { stroke: #476c61; }
+.brass-pitch-octave-label { fill: #526661; font: 8px var(--sans, system-ui, sans-serif); }
+.brass-pitch-selected { stroke: var(--teal); stroke-width: 1.6; }
+.brass-pitch-marker { fill: var(--teal); stroke: var(--paper); stroke-width: 1.2; }

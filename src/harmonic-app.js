@@ -30,7 +30,8 @@ const COPY = {
     showSubmitted: 'Antwort vergleichen', showSolution: 'Lösung zeigen',
     chooseAnswer: 'Antwort auswählen', accidentals: 'Vorzeichen', accidentalNames: ['Be', 'Auflösungszeichen', 'Kreuz'],
     noNote: 'Noch keine Note gesetzt', ottava: '8va · klingt eine Oktave höher als im System notiert',
-    source: 'Unterrichtsmaterial · Flageoletts auf Saiten', lab: 'Im Saitenlabor ausprobieren',
+    source: 'Unterrichtsmaterial · Flageoletts auf Saiten (GitHub-Zugriff erforderlich)',
+    publicSource: 'Flageolett-Notation für Violine (Bärenreiter, PDF)', lab: 'Im Saitenlabor ausprobieren',
     error: 'Das Notenbild konnte nicht geladen werden. Bitte lade die Seite neu.',
     progress: ({ round, mastered, total }) => `Runde ${round} · ${mastered} / ${total} geschafft`,
   },
@@ -55,7 +56,8 @@ const COPY = {
     showSubmitted: 'Compare answer', showSolution: 'Show solution',
     chooseAnswer: 'Select an answer', accidentals: 'Accidentals', accidentalNames: ['Flat', 'Natural', 'Sharp'],
     noNote: 'No note placed yet', ottava: '8va · sounds one octave above the staff notation',
-    source: 'Teaching material · Harmonics on strings', lab: 'Try it in the string lab',
+    source: 'Teaching material · Harmonics on strings (GitHub access required)',
+    publicSource: 'Violin harmonic notation (Bärenreiter, PDF)', lab: 'Try it in the string lab',
     error: 'The notation could not be loaded. Please reload the page.',
     progress: ({ round, mastered, total }) => `Round ${round} · ${mastered} / ${total} mastered`,
   },
@@ -168,6 +170,7 @@ function update() {
   $('harmonic-toggle').hidden = !result || submitted?.key === question.expected.key;
   $('harmonic-toggle').textContent = showSolution ? t.showSubmitted : t.showSolution;
   $('harmonic-source').hidden = !result;
+  $('harmonic-public-source').hidden = !result;
   $('harmonic-lab').hidden = !result;
   const feedback = $('harmonic-feedback');
   feedback.closest('.entry-footer').dataset.result = result ?? '';

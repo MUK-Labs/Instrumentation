@@ -84,7 +84,7 @@ export const ORCHESTRA_EXTENSIONS = [
     }],
     score: {
       label: 'Samy Moussa · Materials for hire',
-      url: 'https://www.samymoussa.com/works/kammerkonzert#access',
+      url: 'https://www.samymoussa.com/works/kammerkonzert#block-9f5499c9-caaa-4e39-abff-6d722260db27',
     },
     notes: {
       de: 'Komponiert 2006, revidiert 2008. Der Komponist gibt hier eine Mindestbesetzung für die Streicher an: eine Person je Gruppe. Die Werkseite verlinkt eine Aufnahme und nennt den Kontakt für das Leihmaterial.',

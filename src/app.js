@@ -318,14 +318,14 @@ function renderFeedback() {
   const links=$('source-links');links.replaceChildren();
   if(instrument.source?.url){const link=element('a','',`${instrument.source.title} ↗`);link.href=instrument.source.url;link.target='_blank';link.rel='noopener';links.append(link);}
   if (isRangeQuestion(question)) {
-    const label = lang() === 'de' ? 'Tonumfangstabellen von Adrián Artacho (MUK Drive) ↗' : 'Instrument range charts by Adrián Artacho (MUK Drive) ↗';
+    const label = lang() === 'de' ? 'Tonumfangstabellen von Adrián Artacho (MUK-Anmeldung) ↗' : 'Instrument range charts by Adrián Artacho (MUK sign-in) ↗';
     const chartLink = element('a', '', label);
     chartLink.href = 'https://mukuni-my.sharepoint.com/:f:/g/personal/a_artacho_muk_ac_at/IgBVvBVP6pwGQ7s0uGhQiRvqAb90Msb3DzYXnXqyjsv2p8c?e=pzRmT0';
     chartLink.target = '_blank';
     chartLink.rel = 'noopener noreferrer';
     links.append(chartLink);
   }
-  const ruleLink=element('a','',t('sourcesRules'));ruleLink.href='./docs/rules.md';ruleLink.target='_blank';ruleLink.rel='noopener';links.append(ruleLink);
+  const ruleLink=element('a','',t('sourcesRules'));ruleLink.href='https://github.com/MUK-Labs/Instrumentation/blob/main/docs/rules.md';ruleLink.target='_blank';ruleLink.rel='noopener';links.append(ruleLink);
   const complete = currentDeck().progress().complete;
   $('milestone').hidden = !complete && (correct || !question.masteryCardId);
   $('milestone').textContent = t(complete ? 'milestoneShort' : 'retryShort');

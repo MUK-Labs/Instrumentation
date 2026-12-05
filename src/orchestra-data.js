@@ -78,7 +78,7 @@ export const ORCHESTRA_WORKS = [
     notes: text('Vier Gesangssolist:innen und gemischter Chor kommen im Finale hinzu.',
       'Four vocal soloists and mixed chorus enter in the finale.'),
     sources: [bsoBeethoven],
-    score: source('Staatsbibliothek zu Berlin · Autograph', 'https://staatsbibliothek-berlin.de/die-staatsbibliothek/abteilungen/musik/sammlungen/bestaende/l-van-beethoven-9-sinfonie/digitale-abbildungen'),
+    score: source('IMSLP · Autograph der Staatsbibliothek zu Berlin', 'https://imslp.org/wiki/Symphony_No.9,_Op.125_(Beethoven,_Ludwig_van)#IMSLP19389'),
   },
   {
     id: 'berlioz-fantastique', composer: 'Hector Berlioz', composerSort: 'Berlioz', year: 1830,
@@ -93,7 +93,7 @@ export const ORCHESTRA_WORKS = [
       'There are two harp parts; the critical edition calls for at least four harps to play them. The two trumpet and two cornet parts are counted separately. Tubas often replace the ophicleides today.'),
     sources: [
       source('Bärenreiter · New Berlioz Edition', 'https://www.barenreiter.co.uk/prefaces/9790006473496_Innenansicht.pdf'),
-      source('Orchestre de Paris · Instrumentation', 'https://medias.orchestredeparis.com/pdfs/berlioz.pdf#page=15'),
+      source('Orchestre de Paris · Instrumentation', 'https://drop.philharmoniedeparis.fr/CMDP/Orchestre-de-Paris/2020-2021/Berlioz-Symphonie-Passion/Berlioz-Symphonie-Fantastique.pdf#page=15'),
     ],
     score: imslp('Symphonie_fantastique,_H_48_(Berlioz,_Hector)'),
   },
@@ -148,7 +148,7 @@ export const ORCHESTRA_WORKS = [
       source('Bibliothèque nationale de France · Werkdaten', 'https://catalogue.bnf.fr/ark:/12148/cb13911386z'),
       source('Fort Worth Symphony Orchestra', 'https://fwsymphony.org/program-notes/debussy-claude-prélude-à-l-après-midi-d-un-faune'),
     ],
-    score: source('University of North Texas · Fromont', 'https://digital.library.unt.edu/ark:/67531/metadc11081/'),
+    score: source('IMSLP · Fromont (1895)', 'https://imslp.org/wiki/Pr%C3%A9lude_%C3%A0_l%27apr%C3%A8s-midi_d%27un_faune%2C_CD_87_%28Debussy%2C_Claude%29#IMSLP1036699'),
   },
   {
     id: 'strauss-heldenleben', composer: 'Richard Strauss', composerSort: 'Strauss', year: 1898, period: '1897–1898',
@@ -200,8 +200,8 @@ export const ORCHESTRA_WORKS = [
       part('trumpet', 4, text('Trompete IV auch Basstrompete', 'Trumpet IV also plays bass trumpet')),
       part('piccolo-trumpet', 1), part('trombone', 3), part('tuba', 2)],
     [part('timpani', 2), part('crotales'), part('cymbals'), part('tam-tam'), part('triangle'), part('guiro'), part('bass-drum'), part('tambourine')]),
-    notes: text('Gezeigt wird die Besetzung der von Boosey & Hawkes veröffentlichten Revision von 1947; 1913 bezeichnet die Vollendung des ursprünglichen Werks. Vier Schlagzeuger:innen spielen die übrigen Instrumente neben zwei Paukenstimmen.',
-      'This is the scoring of the 1947 revision published by Boosey & Hawkes; 1913 is the completion year of the original work. Four percussionists share the remaining instruments alongside two timpani parts.'),
+    notes: text('Gezeigt wird die Besetzung der von Boosey & Hawkes veröffentlichten Revision von 1947; 1913 bezeichnet die Vollendung des ursprünglichen Werks. Vier Schlagzeuger:innen spielen die übrigen Instrumente neben zwei Paukenstimmen. Die Online-Partitur erfordert eine Anmeldung.',
+      'This is the scoring of the 1947 revision published by Boosey & Hawkes; 1913 is the completion year of the original work. Four percussionists share the remaining instruments alongside two timpani parts. The online score requires sign-in.'),
     sources: [source('Boosey & Hawkes · 1947 revision', 'https://www.boosey.com/pages/cr/catalogue/cat_detail?&langid=1&musicid=5253')],
     score: source('Boosey & Hawkes · online score', 'https://www.boosey.com/cr/perusals/score?id=10556'),
   },

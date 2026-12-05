@@ -57,10 +57,10 @@ See the [source survey and data guide](docs/orchestra-sources.md) for what the d
 
 Open **Übungen → Klanglabore** from a drill, or share a link to a specific experiment:
 
-- [Saitenlabor](https://muk-labs.github.io/Instrumentation/sound-labs.html?lab=strings): change the vibrating length and the touch position; click the string or use the play buttons to compare a pluck with and without the light touch. Adapted from the [Flageoletts auf Saiten teaching unit](https://github.com/AdrianArtacho/a09/tree/main/sandbox/flageoletts-saiten).
-- [Ventillabor](https://muk-labs.github.io/Instrumentation/sound-labs.html?lab=winds): compare B♭ trumpet, F horn, tenor trombone and F tuba. Switch valves or move the slide, then use the arrows to step through and play partials, `1`–`9` to play them directly, or `0` for partial 10. Add `&brass=horn`, `&brass=trombone` or `&brass=tuba` to open a particular model. Adapted from the [Blasinstrumente und Mikrotöne teaching unit](https://github.com/AdrianArtacho/a09/tree/main/sandbox/blasinstrumente-mikrotoene).
+- [Saitenlabor](https://muk-labs.github.io/Instrumentation/sound-labs.html?lab=strings): change the vibrating length and the touch position; click the string or use the play buttons to compare a pluck with and without the light touch. Adapted from the [Flageoletts auf Saiten teaching unit (GitHub access required)](https://github.com/AdrianArtacho/a09/tree/main/sandbox/flageoletts-saiten).
+- [Ventillabor](https://muk-labs.github.io/Instrumentation/sound-labs.html?lab=winds): compare B♭ trumpet, F horn, tenor trombone and F tuba. Switch valves or move the slide, then use the arrows to step through and play partials, `1`–`9` to play them directly, or `0` for partial 10. Add `&brass=horn`, `&brass=trombone` or `&brass=tuba` to open a particular model. Adapted from the [Blasinstrumente und Mikrotöne teaching unit (GitHub access required)](https://github.com/AdrianArtacho/a09/tree/main/sandbox/blasinstrumente-mikrotoene).
 - [Schlaglabor: Membrane](https://muk-labs.github.io/Instrumentation/sound-labs.html?lab=percussion): change tension, diameter and mass per area, or choose a microtonal tension preset. Move the strike and change damping to compare modes and decay.
-- [Schlaglabor: Bar](https://muk-labs.github.io/Instrumentation/sound-labs.html?lab=percussion&experiment=bar) and [Beats](https://muk-labs.github.io/Instrumentation/sound-labs.html?lab=percussion&experiment=beats): listen to bending modes as bar geometry changes, or hear two frequencies together and compare their interval in cents with the beat rate in hertz. All three percussion experiments are adapted from the [Schlaginstrumente teaching unit](https://github.com/AdrianArtacho/a09/tree/main/sandbox/schlaginstrumente-mikrotoene).
+- [Schlaglabor: Bar](https://muk-labs.github.io/Instrumentation/sound-labs.html?lab=percussion&experiment=bar) and [Beats](https://muk-labs.github.io/Instrumentation/sound-labs.html?lab=percussion&experiment=beats): listen to bending modes as bar geometry changes, or hear two frequencies together and compare their interval in cents with the beat rate in hertz. All three percussion experiments are adapted from the [Schlaginstrumente teaching unit (GitHub access required)](https://github.com/AdrianArtacho/a09/tree/main/sandbox/schlaginstrumente-mikrotoene).
 
 The string and brass labs link to [PolySpectra](https://muk-labs.github.io/PolySpectra/) beside the pitch readout. The string link opens one harmonic series per open string at concert A = 440 Hz, with the current string selected. The brass link opens the series for the current valve or slide setting, with the current partial selected.
 
@@ -92,7 +92,7 @@ For a shareable link, use `mode=judge` or `mode=set`, `pitch=written` or `pitch=
 
 Under **Flageoletts / Harmonics**, [judge the sounding pitch](https://muk-labs.github.io/Instrumentation/harmonics.html?mode=judge) or [enter it yourself](https://muk-labs.github.io/Instrumentation/harmonics.html?mode=set). Read the black notehead as the stopped note and the diamond as the lightly touched point on that same string. In note entry, use ↑/↓ to move the note and ←/→ to choose the accidental. The solution shows the sounding pitch and the partial number. Use the `instruments` filter to practise with specific bowed strings.
 
-The drills follow the notation and acoustic model in Adrián Artacho’s [Flageoletts auf Saiten: Ort, Griff und Klang](https://github.com/AdrianArtacho/a09/tree/main/sandbox/flageoletts-saiten). Pitches are shown approximately in standard notation; the exercises do not prescribe exact finger positions or guarantee the response of a particular instrument.
+The drills follow the notation and acoustic model in Adrián Artacho’s [Flageoletts auf Saiten: Ort, Griff und Klang (GitHub access required)](https://github.com/AdrianArtacho/a09/tree/main/sandbox/flageoletts-saiten). Pitches are shown approximately in standard notation; the exercises do not prescribe exact finger positions or guarantee the response of a particular instrument.
 
 ## Share a practice selection
 
@@ -133,4 +133,4 @@ Add new errors as explicit rule generators **and** independent detectors, with a
 
 Concept and development: **Adrián Artacho**. Instrument references: VSL Academy and the linked primary documentation in the rules guide. Music engraving: [VexFlow](https://github.com/vexflow/vexflow), with licenses and font credits in [vendor/](vendor/).
 
-## [ToDo](https://trello.com/c/qWvA7xPH/128-instrumenterror)
+## [ToDo (Trello; board access may be required)](https://trello.com/c/qWvA7xPH/128-instrumenterror)

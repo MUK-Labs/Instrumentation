@@ -18,7 +18,8 @@ const COPY = {
     'membrane-detail': 'Ändere Spannung, Durchmesser und Flächenmasse. Tippe auf das Fell, um den Klang am gewählten Anschlagort zu hören.',
     'bar-detail': 'Verändere Länge und Dicke eines freien Stabs und vergleiche seine Biegemoden.',
     'beats-detail': 'Höre zwei dicht benachbarte Frequenzen und vergleiche die Schwebungsrate in Hertz mit dem Intervall in Cent.',
-    source: 'Unterrichtsmaterial:', atlas: 'Originalgrafiken (PDF)', soundBlocked: 'Audio ist in diesem Browserfenster nicht verfügbar.',
+    source: 'Unterrichtsmaterial:', atlas: 'Originalgrafiken (PDF)', restricted: 'GitHub-Zugriff erforderlich',
+    stringReference: 'Saitenschwingungen und Obertöne (UNSW)', soundBlocked: 'Audio ist in diesem Browserfenster nicht verfügbar.',
     error: 'Das Labor konnte nicht geladen werden. Lade die Seite bitte neu.',
     practice: 'Flageoletts üben', allLabs: 'Klanglabore',
   },
@@ -36,7 +37,8 @@ const COPY = {
     'membrane-detail': 'Change tension, diameter and mass per area. Strike the head at different spots to hear the result.',
     'bar-detail': 'Change the length and thickness of a free bar and compare its bending modes.',
     'beats-detail': 'Listen to two close frequencies and compare the beat rate in hertz with the interval in cents.',
-    source: 'Teaching material:', atlas: 'Original diagrams (PDF)', soundBlocked: 'Audio is unavailable in this browser window.',
+    source: 'Teaching material:', atlas: 'Original diagrams (PDF)', restricted: 'GitHub access required',
+    stringReference: 'Vibrating strings and harmonics (UNSW)', soundBlocked: 'Audio is unavailable in this browser window.',
     error: 'The lab could not be loaded. Please reload the page.',
     practice: 'Practise harmonics', allLabs: 'Sound labs',
   },
@@ -48,7 +50,7 @@ const LABS = {
     graphic: '<path d="M22 65H262" stroke="#90a497" stroke-dasharray="3 5"/><path d="M22 65Q61 12 102 65T182 65T262 65" stroke="#286857" stroke-width="2.5"/><path d="M22 46v38m240-38v38" stroke="#294940" stroke-width="3"/><g fill="#a45831" stroke="#eaf1e9" stroke-width="2"><circle cx="102" cy="65" r="5"/><circle cx="182" cy="65" r="5"/></g>',
   },
   winds: {
-    load: async () => (await import('./lab-winds.js?v=1.13.0')).mountWindsLab,
+    load: async () => (await import('./lab-winds.js?v=1.15.1')).mountWindsLab,
     source: ['Blasinstrumente und Mikrotöne', 'https://github.com/AdrianArtacho/a09/tree/main/sandbox/blasinstrumente-mikrotoene'],
     graphic: '<path d="M16 43H253m-190 0v48q0 12 12 12h13q12 0 12-12V43m29 0v48q0 12 12 12h13q12 0 12-12V43m27 0v48q0 12 12 12h13q12 0 12-12V43" stroke="#98a799" stroke-width="5"/><path d="M16 43H129v48q0 12 12 12h13q12 0 12-12V43h87" stroke="#286857" stroke-width="5"/><path d="M252 43q12-4 18-14v28q-6-10-18-14Z" fill="#286857"/><path d="M62 24h39m28 0h38m27 0h38" stroke="#a45831" stroke-width="3"/>',
   },
@@ -117,7 +119,7 @@ function renderSources(text) {
   const materials = lab ? [LABS[lab].source].filter(Boolean) : Object.values(LABS).map(item => item.source).filter(Boolean);
   for (const [name, href] of materials) {
     const link = document.createElement('a');
-    link.textContent = `${text.source} ${name}`;
+    link.textContent = `${text.source} ${name} · ${text.restricted}`;
     link.href = href;
     link.target = '_blank';
     link.rel = 'noopener';
@@ -126,12 +128,18 @@ function renderSources(text) {
   if (lab) {
     const atlas = document.createElement('a');
     atlas.href = LABS[lab].source[1].replace('/tree/', '/blob/') + '/exports/Grafikatlas.pdf';
-    atlas.textContent = text.atlas;
+    atlas.textContent = `${text.atlas} · ${text.restricted}`;
     atlas.target = '_blank';
     atlas.rel = 'noopener';
     footer.append(atlas);
   }
   if (lab === 'strings') {
+    const reference = document.createElement('a');
+    reference.href = 'https://newt.phys.unsw.edu.au/jw/strings.html';
+    reference.textContent = text.stringReference;
+    reference.target = '_blank';
+    reference.rel = 'noopener';
+    footer.append(reference);
     const practice = document.createElement('a');
     practice.href = menu.href('harmonics-set');
     practice.textContent = text.practice;

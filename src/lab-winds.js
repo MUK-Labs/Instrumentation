@@ -46,7 +46,7 @@ const COPY = {
       trombone: 'Die sieben Positionen sind im Modell genau in Halbtonschritten gestimmt. Beim Spielen wird die Zugposition nach Gehör angepasst.',
       tuba: 'Hier siehst du ein Modell mit vier Ventilen ohne Kompensation. Das vierte Ventil senkt um eine reine Quarte.',
     },
-    source: 'Unterrichtsmaterial zu Luftsäulen, Holz- und Blechbläsern', instrumentGuide: 'Zum Instrument',
+    source: 'Unterrichtsmaterial zu Luftsäulen, Holz- und Blechbläsern (GitHub-Zugriff erforderlich)', instrumentGuide: 'Zum Instrument',
   },
   en: {
     instrument: 'Instrument', names: { trumpet: 'B♭ trumpet', horn: 'F horn', trombone: 'Tenor trombone', tuba: 'F tuba' },
@@ -80,7 +80,7 @@ const COPY = {
       trombone: 'The model spaces the seven positions exactly one semitone apart. Players adjust the slide by ear.',
       tuba: 'This model has four valves without compensation. The fourth valve lowers the pitch by a perfect fourth.',
     },
-    source: 'Teaching material on air columns, woodwinds and brass', instrumentGuide: 'About the instrument',
+    source: 'Teaching material on air columns, woodwinds and brass (GitHub access required)', instrumentGuide: 'About the instrument',
   },
 };
 

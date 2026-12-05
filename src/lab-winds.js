@@ -1,7 +1,7 @@
 import { noteName } from './instruments.js';
 import { BRASS_INSTRUMENTS, brassResonance } from './lab-brass-model.js?v=1.12.0';
 import { renderBrassDiagram, updateBrassDiagram } from './lab-brass-diagram.js?v=1.12.0';
-import { brassKeyAction } from './lab-brass-keys.js?v=1.12.0';
+import { brassKeyAction, SLIDE_MAX } from './lab-brass-keys.js?v=1.15.2';
 import { polySpectraUrl } from './lab-spectra.js?v=1.13.0';
 
 const PARTIAL_COUNT = 16;
@@ -21,12 +21,11 @@ const COPY = {
     valve: 'Ventil', valves: 'Ventile drücken', intervals: ['Ganzton', 'Halbton', 'kleine Terz', 'Quarte'],
     valveInstruction: 'Schalte Zusatzrohre mit den Tasten hier oder direkt im Schema zu.', reset: 'Ventile lösen',
     slideTitle: 'Zug einstellen', slideInstruction: 'Jede Position senkt dieselbe Naturtonreihe um einen weiteren Halbton.',
-    slideHelp: 'Am Zugregler bewegen die Pfeile den Zug; mit den Ziffern spielst du die Teiltöne.',
     position: 'Zugposition', slideRoute: n => `Position ${n} von 7`,
     addedSlide: 'gegenüber Zugposition 1',
     partial: 'Teiltöne', ordinal: n => n + '. Teilton', pedal: 'Grundton (1. Teilton)',
     partialInstruction: 'Wechsle den Teilton, ohne den Griff oder die Zugposition zu ändern.',
-    keys: 'Tastenkürzel', arrowKeys: '↑ ↓ ← → wechseln und spielen', digitKeys: '1–9 direkt, 0 = 10', replayKey: 'Leertaste wiederholt',
+    keys: 'Tastenkürzel', arrowKeys: '↑ ↓ ← → wechseln und spielen', slideKeys: '↑ ↓ Teilton wechseln und spielen · ← → Zug bewegen', digitKeys: '1–9 direkt, 0 = 10', replayKey: 'Leertaste wiederholt',
     play: 'Modellton hören', reference: 'Gleichstufig hören', stop: 'Stopp',
     sounding: 'Aktiver Luftweg', dormant: 'Nicht zugeschaltet',
     routeOpen: 'Alle Ventile offen: Die Luft nimmt den direkten Weg.',
@@ -55,12 +54,11 @@ const COPY = {
     valve: 'Valve', valves: 'Press the valves', intervals: ['Whole tone', 'Semitone', 'Minor third', 'Perfect fourth'],
     valveInstruction: 'Connect extra tubing with the buttons here or in the cutaway.', reset: 'Release valves',
     slideTitle: 'Set the slide', slideInstruction: 'Each position lowers the same harmonic series by one more semitone.',
-    slideHelp: 'With the slider focused, arrow keys move the slide. Number keys still play partials.',
     position: 'Slide position', slideRoute: n => `Position ${n} of 7`,
     addedSlide: 'compared with first position',
     partial: 'Partials', ordinal: n => `Partial ${n}`, pedal: 'Fundamental (partial 1)',
     partialInstruction: 'Change the partial while keeping the fingering or slide position fixed.',
-    keys: 'Keyboard shortcuts', arrowKeys: '↑ ↓ ← → step and play', digitKeys: '1–9 direct, 0 = 10', replayKey: 'Space replays',
+    keys: 'Keyboard shortcuts', arrowKeys: '↑ ↓ ← → step and play', slideKeys: '↑ ↓ change and play partial · ← → move slide', digitKeys: '1–9 direct, 0 = 10', replayKey: 'Space replays',
     play: 'Play model pitch', reference: 'Play equal-tempered pitch', stop: 'Stop',
     sounding: 'Connected air path', dormant: 'Inactive tubing',
     routeOpen: 'All valves released: the air takes the direct path.',
@@ -128,7 +126,7 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
         </div>
         <div class="wind-keyboard">
           <label><input id="wind-shortcuts" type="checkbox" aria-describedby="wind-key-hint"${state.shortcuts ? ' checked' : ''}> ${copy.keys}</label>
-          <p class="lab-note" id="wind-key-hint">${copy.arrowKeys} · ${copy.digitKeys} · ${copy.replayKey}</p>
+          <p class="lab-note" id="wind-key-hint"></p>
         </div>
         <div id="wind-mechanism"></div>
       </section>
@@ -179,6 +177,7 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
     hasSlide = valveSteps.length === 0;
     title = copy.diagram(copy.names[id]);
     for (const button of instrumentButtons) button.setAttribute('aria-pressed', String(button.dataset.windInstrument === id));
+    setText('#wind-key-hint', `${hasSlide ? copy.slideKeys : copy.arrowKeys} · ${copy.digitKeys} · ${copy.replayKey}`);
     setText('#wind-diagram-title', title);
     get('.wind-picture').innerHTML = renderBrassDiagram(id, { ...copy, diagram: title });
     get('#wind-inactive').hidden = hasSlide;
@@ -188,9 +187,8 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
          <p class="lab-note" id="wind-slide-help">${copy.slideInstruction}</p>
          <div class="lab-field wind-slide-control">
            <label for="wind-slide">${copy.position} <output for="wind-slide" id="wind-position"></output></label>
-           <input id="wind-slide" type="range" min="1" max="7" step="1" value="${settings.position}" aria-describedby="wind-slide-help wind-slide-keys">
-         </div>
-         <p class="lab-note" id="wind-slide-keys">${copy.slideHelp}</p>`
+           <input id="wind-slide" type="range" min="1" max="${SLIDE_MAX}" step="1" value="${settings.position}" aria-describedby="wind-slide-help wind-key-hint">
+         </div>`
       : `<h3>${copy.valves}</h3>
          <p class="lab-note">${copy.valveInstruction}</p>
          <div class="lab-field wind-valve-buttons" data-count="${valveSteps.length}">
@@ -208,7 +206,7 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
       : pressed.length === 1 ? copy.routeOne(pressed[0]) : copy.routeMore(pressed.join(' + '));
     if (hasSlide) {
       get('#wind-slide').setAttribute('aria-valuetext', route);
-      setText('#wind-position', `${settings.position} / 7`);
+      setText('#wind-position', `${settings.position} / ${SLIDE_MAX}`);
     } else {
       settings.pressed.forEach((down, i) => get(`[data-wind-valve="${i}"]`).setAttribute('aria-pressed', String(down)));
       get('#wind-release').disabled = pressed.length === 0;
@@ -258,6 +256,14 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
     listen(data.frequency);
   }
 
+  function setSlidePosition(position) {
+    if (settings.position === position) return;
+    settings.position = position;
+    get('#wind-slide').value = String(position);
+    cancelAudio();
+    render();
+  }
+
   panel.addEventListener('click', event => {
     const choice = event.target.closest('[data-wind-instrument]');
     if (choice && choice.dataset.windInstrument !== state.instrument) {
@@ -274,8 +280,8 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
     }
     const slideMarker = event.target.closest('[data-slide-position]');
     if (slideMarker) {
-      settings.position = +slideMarker.dataset.slidePosition;
-      get('#wind-slide').value = String(settings.position);
+      setSlidePosition(+slideMarker.dataset.slidePosition);
+      return;
     }
     const valve = event.target.closest('[data-wind-valve], [data-valve-hit]');
     if (valve) {
@@ -285,15 +291,12 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
       // The reset becomes disabled; return focus to a valve so shortcuts still work.
       if (doc.activeElement === get('#wind-release')) get('[data-wind-valve="0"]').focus({ preventScroll: true });
       settings.pressed.fill(false);
-    } else if (!slideMarker) return;
+    } else return;
     cancelAudio();
     render();
   });
   panel.addEventListener('input', event => {
-    if (event.target.id !== 'wind-slide') return;
-    settings.position = +event.target.value;
-    cancelAudio();
-    render();
+    if (event.target.id === 'wind-slide') setSlidePosition(+event.target.value);
   });
   get('#wind-shortcuts').addEventListener('change', event => {
     state.shortcuts = event.target.checked;
@@ -306,10 +309,13 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
   function handleKey(event) {
     if (!state.shortcuts || doc.querySelector('dialog[open]')) return;
     if (event.target !== doc && event.target !== doc.body && event.target !== doc.documentElement && !panel.contains(event.target)) return;
-    const action = brassKeyAction(event, state.partial, { max: PARTIAL_COUNT });
+    const action = brassKeyAction(event, state.partial, {
+      max: PARTIAL_COUNT, slidePosition: hasSlide ? settings.position : undefined,
+    });
     if (!action) return;
     event.preventDefault();
-    selectPartial(action.partial, partialButtons.includes(doc.activeElement));
+    if (action.position !== undefined) setSlidePosition(action.position);
+    else if (action.play) selectPartial(action.partial, partialButtons.includes(doc.activeElement));
   }
   doc.addEventListener('keydown', handleKey);
   renderInstrument();

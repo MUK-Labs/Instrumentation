@@ -52,3 +52,23 @@ test('OS shortcuts, composition and actions already handled elsewhere are ignore
   }
   assert.equal(brassKeyAction(press('Alt'), 3), null);
 });
+
+test('trombone shortcuts keep partial and slide controls on separate axes', () => {
+  const options = { slidePosition: 4 };
+  assert.deepEqual(brassKeyAction(press('ArrowUp'), 3, options), sounds(4));
+  assert.deepEqual(brassKeyAction(press('ArrowDown'), 3, options), sounds(2));
+  assert.deepEqual(brassKeyAction(press('ArrowLeft'), 3, options), { position: 3 });
+  assert.deepEqual(brassKeyAction(press('ArrowRight', { repeat: true }), 3, options), { position: 5 });
+  assert.deepEqual(brassKeyAction(press('5'), 3, options), sounds(5));
+});
+
+test('with slide focus, bounded shortcuts never fall through and move the wrong control', () => {
+  const target = { closest: selector => selector === 'input' ? { type: 'range', id: 'wind-slide' } : null };
+  const key = name => press(name, { target });
+  assert.deepEqual(brassKeyAction(key('ArrowUp'), 3, { slidePosition: 2 }), sounds(4));
+  assert.deepEqual(brassKeyAction(key('ArrowDown'), 1, { slidePosition: 2 }), { partial: 1, play: false });
+  assert.deepEqual(brassKeyAction(key('ArrowUp'), 16, { slidePosition: 2 }), { partial: 16, play: false });
+  assert.deepEqual(brassKeyAction(key('ArrowLeft'), 5, { slidePosition: 1 }), { position: 1 });
+  assert.deepEqual(brassKeyAction(key('ArrowRight'), 5, { slidePosition: 7 }), { position: 7 });
+  assert.equal(brassKeyAction(key('End'), 5, { slidePosition: 2 }), null);
+});

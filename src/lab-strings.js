@@ -17,6 +17,7 @@ const COPY = {
     touch: 'Leicht berühren', numerator: 'Knotennummer', denominator: 'Teilung der Saite',
     fractionNote: 'Vom Sattel oder Greiffinger aus in Richtung Steg gemessen.',
     pluck: 'Zupfpunkt', pluckHint: 'Klicke in die Grafik, um an dieser Stelle ein Flageolett zu zupfen. Der Regler setzt denselben Punkt.',
+    keys: 'Tastenkürzel', keyHint: '← / → Fest greifen · ↑ / ↓ Zupfpunkt',
     stage: 'Wo schwingt die Saite?', nut: 'Sattel', bridge: 'Steg', finger: 'Greiffinger',
     active: 'aktive Länge', contact: 'Berührung', excited: 'Zupfpunkt',
     base: 'Grundton', partial: 'Tiefster passender Teilton', sound: 'Flageolett',
@@ -34,6 +35,7 @@ const COPY = {
     touch: 'Touch lightly', numerator: 'Node number', denominator: 'String divisions',
     fractionNote: 'Measured from the nut or stopping finger toward the bridge.',
     pluck: 'Pluck position', pluckHint: 'Click the diagram to pluck a harmonic at that position. The slider sets the same point.',
+    keys: 'Keyboard shortcuts', keyHint: '← / → Stop the string · ↑ / ↓ Pluck position',
     stage: 'Where does the string vibrate?', nut: 'Nut', bridge: 'Bridge', finger: 'Stopping finger',
     active: 'active length', contact: 'Touch point', excited: 'Pluck position',
     base: 'Fundamental', partial: 'Lowest matching partial', sound: 'Harmonic',
@@ -130,6 +132,10 @@ export function mountStringsLab(container, { language, play, stop }) {
           <label for="strings-pluck">${t.pluck} · <output id="strings-pluck-value" for="strings-pluck"></output></label>
           <input id="strings-pluck" type="range" min="5" max="95" step="1" value="20">
         </div>
+        <div class="lab-field">
+          <label><input id="strings-shortcuts" type="checkbox" aria-describedby="strings-key-hint" checked> ${t.keys}</label>
+          <p class="lab-note" id="strings-key-hint">${t.keyHint}</p>
+        </div>
       </section>
       <section class="lab-stage strings-stage" aria-labelledby="strings-stage-title">
         <h2 id="strings-stage-title">${t.stage}</h2>
@@ -187,7 +193,7 @@ export function mountStringsLab(container, { language, play, stop }) {
   };
   const instruments = $('instrument'), tuning = $('tuning'), stopSlider = $('stop');
   const denominator = $('denominator'), numerator = $('numerator'), pluckSlider = $('pluck');
-  const svg = $('svg'), hit = $('hit');
+  const svg = $('svg'), hit = $('hit'), shortcuts = $('shortcuts');
   const listeners = [];
   function on(el, name, fn) {
     el.addEventListener(name, fn);
@@ -308,12 +314,38 @@ export function mountStringsLab(container, { language, play, stop }) {
     write('status', '');
     update();
   }
+  function describeShortcuts() {
+    stopSlider.setAttribute('aria-describedby', shortcuts.checked ? 'strings-stop-help strings-key-hint' : 'strings-stop-help');
+    if (shortcuts.checked) pluckSlider.setAttribute('aria-describedby', 'strings-key-hint');
+    else pluckSlider.removeAttribute('aria-describedby');
+  }
+  function handleKey(event) {
+    if (!shortcuts.checked || event.defaultPrevented || event.isComposing
+      || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || doc.querySelector('dialog[open]')) return;
+    const { key, target } = event;
+    const slider = key === 'ArrowLeft' || key === 'ArrowRight' ? stopSlider
+      : key === 'ArrowUp' || key === 'ArrowDown' ? pluckSlider : null;
+    if (!slider || (target !== doc && target !== doc.body && target !== doc.documentElement && !container.contains(target))) return;
+    if (target !== stopSlider && target !== pluckSlider && (target?.isContentEditable
+      || target?.closest?.('input, select, textarea, [role="textbox"], [role="slider"], [role="combobox"]'))) return;
+
+    // At a limit, prevent a focused slider from moving along the other axis.
+    event.preventDefault();
+    const direction = key === 'ArrowRight' || key === 'ArrowUp' ? 1 : -1;
+    const current = slider.valueAsNumber;
+    const next = clamp(current + direction * Number(slider.step), Number(slider.min), Number(slider.max));
+    if (current === next) return;
+    slider.valueAsNumber = next;
+    change();
+  }
   on(instruments, 'change', () => { refreshTunings(); change(); });
   on(tuning, 'change', () => { refreshSpectrum(); change(); });
   on(stopSlider, 'input', change);
   on(denominator, 'change', () => { refreshFractions(); change(); });
   on(numerator, 'change', change);
   on(pluckSlider, 'input', change);
+  on(shortcuts, 'change', describeShortcuts);
+  on(doc, 'keydown', handleKey);
   on($('play-base'), 'click', () => pluck('base'));
   on($('play-harmonic'), 'click', () => pluck('harmonic'));
   on($('stop-audio'), 'click', () => { stop(); cancelWave(); write('status', ''); });
@@ -328,6 +360,7 @@ export function mountStringsLab(container, { language, play, stop }) {
   });
   refreshTunings();
   refreshFractions();
+  describeShortcuts();
   update();
   return () => {
     cancelWave();

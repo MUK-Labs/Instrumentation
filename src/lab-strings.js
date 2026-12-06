@@ -19,7 +19,7 @@ const COPY = {
     touch: 'Leicht berühren', numerator: 'Knotennummer', denominator: 'Teilung der Saite',
     fractionNote: 'Vom Sattel oder Greiffinger aus in Richtung Steg gemessen.',
     pluck: 'Zupfpunkt', pluckHint: 'Klicke in die Grafik, um an dieser Stelle ein Flageolett zu zupfen. Der Regler setzt denselben Punkt.',
-    keys: 'Tastenkürzel', motionKeys: '← / → Knotennummer · ↑ / ↓ Fest greifen · Z / X Zupfpunkt',
+    keys: 'Tastenkürzel', motionKeys: '← / → Knotennummer · ↑ / ↓ Fest greifen · N / M Zupfpunkt · Z Flageolett zupfen',
     selectionKeys: letters => `2–12 tippen: Teilung der Saite · ${letters}: Leersaite`,
     guitarKeys: 'E erneut drücken: andere E-Saite.', divisionPending: 'Nach 1: Drücke 0, 1 oder 2.',
     stage: 'Wo schwingt die Saite?', nut: 'Sattel', bridge: 'Steg', finger: 'Greiffinger',
@@ -39,7 +39,7 @@ const COPY = {
     touch: 'Touch lightly', numerator: 'Node number', denominator: 'String divisions',
     fractionNote: 'Measured from the nut or stopping finger toward the bridge.',
     pluck: 'Pluck position', pluckHint: 'Click the diagram to pluck a harmonic at that position. The slider sets the same point.',
-    keys: 'Keyboard shortcuts', motionKeys: '← / → Node number · ↑ / ↓ Stop the string · Z / X Pluck position',
+    keys: 'Keyboard shortcuts', motionKeys: '← / → Node number · ↑ / ↓ Stop the string · N / M Pluck position · Z Play harmonic',
     selectionKeys: letters => `Type 2–12: String divisions · ${letters}: Open string`,
     guitarKeys: 'Press E again for the other E string.', divisionPending: 'After 1: Press 0, 1 or 2.',
     stage: 'Where does the string vibrate?', nut: 'Nut', bridge: 'Bridge', finger: 'Stopping finger',
@@ -202,6 +202,7 @@ export function mountStringsLab(container, { language, play, stop }) {
   const instruments = $('instrument'), tuning = $('tuning'), stopSlider = $('stop');
   const denominator = $('denominator'), numerator = $('numerator'), pluckSlider = $('pluck');
   const svg = $('svg'), hit = $('hit'), shortcuts = $('shortcuts');
+  const harmonicButton = $('play-harmonic');
   const selects = [instruments, tuning, numerator, denominator];
   const detectOpenSelect = win.CSS?.supports?.('selector(select:open)');
   const listeners = [];
@@ -347,6 +348,8 @@ export function mountStringsLab(container, { language, play, stop }) {
       if (description) control.setAttribute('aria-describedby', description);
       else control.removeAttribute('aria-describedby');
     }
+    if (shortcuts.checked) harmonicButton.setAttribute('aria-keyshortcuts', 'Z');
+    else harmonicButton.removeAttribute('aria-keyshortcuts');
   }
   function setDivisionPrefix(pending = false) {
     if (divisionPrefix === pending) return;
@@ -409,9 +412,14 @@ export function mountStringsLab(container, { language, play, stop }) {
       stepSlider(stopSlider, key === 'arrowup' ? 1 : -1);
       return;
     }
-    if (key === 'z' || key === 'x') {
+    if (key === 'n' || key === 'm') {
       event.preventDefault();
-      stepSlider(pluckSlider, key === 'z' ? -1 : 1);
+      stepSlider(pluckSlider, key === 'n' ? -1 : 1);
+      return;
+    }
+    if (key === 'z') {
+      event.preventDefault();
+      if (!event.repeat) void pluck('harmonic');
       return;
     }
     if (!Object.hasOwn(STRING_KEYS, key)) return;
@@ -438,7 +446,7 @@ export function mountStringsLab(container, { language, play, stop }) {
   on(doc, 'focusin', () => setDivisionPrefix());
   on(win, 'blur', () => setDivisionPrefix());
   on($('play-base'), 'click', () => pluck('base'));
-  on($('play-harmonic'), 'click', () => pluck('harmonic'));
+  on(harmonicButton, 'click', () => pluck('harmonic'));
   on($('stop-audio'), 'click', () => { stop(); cancelWave(); write('status', ''); });
   on(hit, 'click', event => {
     const bounds = svg.getBoundingClientRect();

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173f43">
+  <meta name="description" content="Eine kurze Instrumentationseinheit über Naturhorn, Handtechnik, frühe Ventile, Wiener Horn und F/B-Doppelhorn.">
+  <title>Instrumentation · Hörner im Wandel</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css?v=1.6.0">
+  <link rel="stylesheet" href="./exercise-menu.css?v=1.9.1">
+  <link rel="stylesheet" href="./sound-labs.css?v=1.16.0">
+  <link rel="stylesheet" href="./horn-history.css?v=1.17.0">
+  <link rel="stylesheet" href="./horn-history-demo.css?v=1.17.0">
+</head>
+<body class="lab-page horn-history-page">
+  <a class="skip-link" href="#horn-title" data-copy="skip">Zu Hörner im Wandel</a>
+  <main class="lab-shell">
+    <header class="lab-header">
+      <div class="lab-top">
+        <a id="horn-home" href="./index.html" class="lab-home"><img src="./icon.svg" alt="" width="24" height="24">Instrumentation</a>
+        <div class="exercise-menu-tools">
+          <button type="button" class="exercise-menu-button" id="exercise-menu-button">Übungen</button>
+          <button type="button" class="exercise-menu-button exercise-fullscreen-button" id="fullscreen-button" aria-label="Vollbild" title="Vollbild">
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3.5 8V3.5H8m4 0h4.5V8m0 4v4.5H12m-4 0H3.5V12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-fullscreen-label>Vollbild</span>
+          </button>
+          <button type="button" class="language-button" id="horn-language" aria-label="Switch to English">EN</button>
+        </div>
+      </div>
+      <nav class="lab-tabs" aria-label="Erkunden" id="horn-nav">
+        <a id="horn-ventillabor" href="./sound-labs.html?lab=winds&amp;brass=horn" data-copy="lab">Ventillabor · Horn in F</a>
+        <a id="horn-current" href="./horn-history.html" aria-current="page" data-copy="title">Hörner im Wandel</a>
+      </nav>
+    </header>
+
+    <div class="lab-intro horn-intro">
+      <p class="lab-kicker" data-copy="kicker">BLECHBLÄSER · KURZEINHEIT · CA. 8 MIN.</p>
+      <h1 id="horn-title" tabindex="-1" data-copy="title">Hörner im Wandel</h1>
+      <p data-copy="intro">Wie kamen Töne zwischen die Naturtöne? Vergleiche Aufsteckbögen, Handtechnik und Ventile und probiere es an einem Naturhorn in D aus.</p>
+    </div>
+    <nav class="horn-jumps" id="horn-jumps" aria-label="In dieser Einheit">
+      <a href="#horn-timeline" data-copy="timeline">Zeitlinie</a>
+      <a href="#horn-crooks" data-copy="crooks">Bögen hören</a>
+      <a href="#horn-exercise" data-copy="exercise">Notenbeispiel</a>
+      <a href="#horn-sources" data-copy="sources">Quellen und Material</a>
+    </nav>
+
+    <section class="horn-section lab-stage" id="horn-timeline" aria-labelledby="horn-timeline-title">
+      <h2 id="horn-timeline-title" data-copy="timelineTitle">Vom Naturhorn zum Doppelhorn</h2>
+      <p class="horn-lead" data-copy="timelineLead">Die Daten markieren Entwicklungen. Natur- und Ventilhörner wurden noch lange nebeneinander gespielt.</p>
+      <ol class="horn-timeline" id="horn-eras"></ol>
+      <aside class="horn-contrast" aria-labelledby="horn-contrast-title">
+        <h3 id="horn-contrast-title" data-copy="compareTitle">Derselbe Klangton auf zwei Seiten</h3>
+        <p data-copy="compareLead">Ein ideales F/B-Doppelhorn kann klingendes F5 auf zwei Arten annähern:</p>
+        <dl class="horn-side-pitches">
+          <div><dt data-copy="fSide">F-Seite · längeres Rohr</dt><dd data-copy="fPartial">P16 · F5</dd></div>
+          <div><dt data-copy="bSide">B-Seite · kürzeres Rohr</dt><dd data-copy="bPartial">P12 · F5 +2 Cent</dd></div>
+        </dl>
+        <p class="lab-note" data-copy="compareNote">Auf der kürzeren B-Seite liegen die Resonanzen weiter auseinander. Die beiden Rohrlängen ergeben zwei Griffmöglichkeiten für denselben Ton. B bezeichnet hier B♭.</p>
+      </aside>
+    </section>
+
+    <section class="horn-section lab-stage" id="horn-crooks" aria-labelledby="horn-crooks-title">
+      <h2 id="horn-crooks-title" data-copy="crooksTitle">Ein anderer Bogen, eine andere Naturtonreihe</h2>
+      <p class="horn-lead" data-copy="crooksLead">Spiele P8 auf zwei Bögen. Die Teiltonnummer bleibt gleich, aber der klingende Ton ändert sich.</p>
+      <div id="horn-crook-demo"></div>
+      <p id="horn-audio-status" class="lab-note" role="status" hidden></p>
+    </section>
+
+    <section class="horn-section lab-stage" id="horn-exercise" aria-labelledby="horn-exercise-title">
+      <h2 id="horn-exercise-title" data-copy="exerciseTitle">Welche Note braucht die Hand?</h2>
+      <p class="horn-lead" data-copy="exerciseLead">Lies diese vier Noten als historische Stimme für Horn in D: Notiertes C4 klingt als D3. Welche der vier Noten liegt im Modell zwischen den offenen Naturtönen?</p>
+      <figure class="horn-phrase">
+        <div class="horn-score" id="horn-phrase-score"><p class="horn-fallback">G4 · F♯4 · G4 · E4</p></div>
+        <figcaption class="lab-note" data-copy="phraseCaption">Horn in D · notiert. Eigenes Unterrichtsbeispiel von Adrián Artacho.</figcaption>
+      </figure>
+      <details class="horn-answer">
+        <summary data-copy="reveal">Auflösung anzeigen</summary>
+        <p data-copy="answer">Die zweite Note ist gedeckt. Notiertes F♯4 klingt als G♯3 und liegt zwischen dem fünften Naturton (ungefähr F♯3) und dem sechsten (ungefähr A3).</p>
+        <table class="horn-phrase-table">
+          <caption class="sr-only" data-copy="answerCaption">Notierte und klingende Töne mit Spielweise</caption>
+          <thead><tr><th scope="col" data-copy="note">Note</th><th scope="col" data-copy="written">Notiert</th><th scope="col" data-copy="sounding">Klingend</th><th scope="col" data-copy="technique">Spielweise</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>G4</td><td>A3</td><td data-copy="open6">offen · P6</td></tr>
+            <tr class="horn-hand-note"><th scope="row">2</th><td>F♯4</td><td>G♯3</td><td data-copy="covered">gedeckt</td></tr>
+            <tr><th scope="row">3</th><td>G4</td><td>A3</td><td data-copy="open6">offen · P6</td></tr>
+            <tr><th scope="row">4</th><td>E4</td><td>F♯3</td><td data-copy="open5">offen · P5</td></tr>
+          </tbody>
+        </table>
+        <p class="lab-note" data-copy="answerNote">Die offenen Töne sind nach der nächstliegenden gleichstufigen Tonhöhe benannt. Für die Handtechnik zählen auch Ansprache und Klangfarbe.</p>
+      </details>
+      <a class="horn-listen" href="https://www.metmuseum.org/art/collection/search/503955" data-copy="hearNatural">Ein historisches Naturhorn hören (The Met)</a>
+    </section>
+
+    <section class="horn-section lab-stage" aria-labelledby="horn-repertoire-title">
+      <h2 id="horn-repertoire-title" data-copy="repertoireTitle">Zwei Werke, zwei Entscheidungen</h2>
+      <ul class="horn-repertoire">
+        <li><a href="https://www.henle.de/de/Konzertstueck-fuer-vier-Hoerner-und-Orchester-op.-86/HN-1138" data-copy="schumann">Schumann · Konzertstück op. 86 (1849)</a><p data-copy="schumannNote">Für vier Ventilhörner. Chromatische Läufe und schnelle Wechsel nutzen die neue Technik.</p></li>
+        <li><a href="https://www.henle.de/media/b1/0f/60/1697725794/0811-1697725794-sync.pdf#page=2" data-copy="brahms">Brahms · Horntrio op. 40 (1865)</a><p data-copy="brahmsNote">Brahms bevorzugte das Naturhorn für dieses Werk, obwohl das Ventilhorn längst verfügbar war.</p></li>
+      </ul>
+    </section>
+
+    <footer class="horn-section horn-material" id="horn-sources" aria-labelledby="horn-sources-title">
+      <h2 id="horn-sources-title" data-copy="sources">Quellen und Material</h2>
+      <p data-copy="credit">Adaptiert aus „Hörner und Blasinstrumente im Wandel“ von Adrián Artacho.</p>
+      <ul>
+        <li><a href="https://github.com/AdrianArtacho/i09/tree/main/sandbox/hoerner-im-wandel" data-copy="sourceUnit">Vollständige Unterrichtseinheit mit Folien und Arbeitsblättern (GitHub-Zugriff erforderlich)</a></li>
+        <li><a href="https://doi.org/10.2153/0119970011005" data-copy="sourceEricson">John Q. Ericson · Frühe Ventilhorntechnik</a></li>
+        <li><a href="https://www.mdw.ac.at/iwk/viennese-horn/" data-copy="sourceVienna">mdw · Akustik des Wiener Horns und des Doppelhorns</a></li>
+      </ul>
+      <p><a id="horn-lab-footer" href="./sound-labs.html?lab=winds&amp;brass=horn" data-copy="labCta">Rohrlängen und Teiltöne im Ventillabor ausprobieren →</a></p>
+    </footer>
+    <p id="fullscreen-status" class="exercise-fullscreen-status" role="status" hidden></p>
+  </main>
+  <noscript><p class="noscript">Bitte JavaScript aktivieren, um die Zeitlinie und das Klangbeispiel zu sehen. Enable JavaScript for the timeline and sound demo.</p></noscript>
+  <script src="./vendor/vexflow.js"></script>
+  <script type="module" src="./src/horn-history-app.js?v=1.17.0"></script>
+</body>
+</html>

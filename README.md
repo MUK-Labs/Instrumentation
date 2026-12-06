@@ -8,6 +8,8 @@ Practice instrument ranges and notation, explore how instruments make sound, and
 
 **[Compare orchestral forces →](https://muk-labs.github.io/Instrumentation/orchestra.html)**
 
+**[Explore horns through time →](https://muk-labs.github.io/Instrumentation/horn-history.html)**
+
 - 23 instrument models: strings, orchestral woodwinds, brass, and four mallet-percussion models.
 - Five independently selectable rules: written range, transposition, a chord for one ordinary wind player, an attack accent on a tied continuation, and conflicting ordinary arco/pizzicato instructions.
 - Use **Written / Sounding** above the staff to switch between the instrument’s written notation and the concert-pitch view. Transposition exercises keep the written view until Resolve to avoid revealing the answer.
@@ -66,6 +68,8 @@ Open **Übungen → Klanglabore** from a drill, or share a link to a specific ex
 The string and brass labs link to [PolySpectra](https://muk-labs.github.io/PolySpectra/) beside the pitch readout. The string link opens one harmonic series per open string at concert A = 440 Hz, with the current string selected. The brass link opens the series for the current valve or slide setting, with the current partial selected.
 
 The diagrams and sounds illustrate simplified models. The audio is synthesized locally, starts on a click or other explicit play action, and stops when you leave the lab.
+
+Open **Übungen → Erkunden → Hörner im Wandel** for the [short lesson on horn history](https://muk-labs.github.io/Instrumentation/horn-history.html), or follow the lesson link from the F horn in Ventillabor. The lesson compares natural horn crooks, hand technique, early valves, the Vienna horn and the double horn.
 
 ## Enter the transposed note
 

@@ -1,0 +1,73 @@
+.horn-demo {
+  display: grid;
+  gap: .75rem;
+  min-width: 0;
+}
+.horn-demo-intro { line-height: 1.48; }
+.horn-demo-controls { min-width: 0; padding: 0; border: 0; margin: 0; }
+.horn-demo-controls legend { margin-bottom: .35rem; padding: 0; font-weight: 650; }
+.horn-demo-buttons { display: flex; flex-wrap: wrap; gap: .35rem; }
+.horn-demo-buttons button { min-width: 2.85rem; min-height: 2.55rem; padding: .42rem .58rem; font-size: .86rem; }
+.horn-demo-buttons button[aria-pressed="true"] { border-color: var(--teal); background: #e4eee6; color: var(--teal); font-weight: 700; }
+.horn-demo-buttons button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.horn-demo-plot {
+  position: relative;
+  min-height: 3.2rem;
+  margin: .15rem 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #f2f5ee;
+}
+.horn-demo-axis { position: absolute; inset: .95rem 4% auto; border-top: 1px solid #91ad9c; }
+.horn-demo-tick {
+  position: absolute;
+  top: 1.55rem;
+  left: var(--pitch);
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-size: .77rem;
+  line-height: 1;
+}
+.horn-demo-tick::before {
+  position: absolute;
+  bottom: calc(100% + .12rem);
+  left: 50%;
+  height: .58rem;
+  border-left: 1px solid #91ad9c;
+  content: '';
+}
+.horn-demo-dot {
+  position: absolute;
+  top: .95rem;
+  left: var(--pitch);
+  width: .43rem;
+  height: .43rem;
+  transform: translate(-50%, -50%);
+  background: var(--teal);
+  border-radius: 50%;
+}
+.horn-demo-selected-dot {
+  z-index: 1;
+  width: .85rem;
+  height: .85rem;
+  border: 2px solid #fffef9;
+  background: var(--warm);
+  outline: 1px solid var(--warm);
+}
+.horn-demo-readout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: .85rem;
+  padding: .72rem .85rem;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #f5f6ef;
+}
+.horn-demo-readout dt { color: var(--muted); font-size: .8rem; }
+.horn-demo-readout dd { margin: .18rem 0 0; font-variant-numeric: tabular-nums; }
+.horn-demo-current dd { font-weight: 650; }
+.horn-demo .lab-note { margin: 0; }
+@media (max-width: 470px) {
+  .horn-demo-readout { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+}

@@ -1,0 +1,47 @@
+.horn-history-page .lab-shell { width: min(100%, 1050px); }
+.horn-intro { margin-bottom: 12px; }
+.horn-jumps { display: flex; flex-wrap: wrap; gap: 6px 14px; padding-block: 4px 12px; }
+.horn-jumps a { display: inline-flex; align-items: center; min-height: 36px; font-size: .88rem; font-weight: 650; }
+.horn-section { margin-block: 14px; scroll-margin-block: 16px; }
+.horn-section h2 { font: normal clamp(23px, 3vw, 33px)/1.12 var(--serif); margin-bottom: 8px; }
+.horn-lead { max-width: 75ch; color: var(--muted); line-height: 1.5; }
+.horn-timeline { margin: 14px 0; padding: 0; list-style: none; }
+.horn-timeline li {
+  display: grid;
+  grid-template-columns: minmax(9rem, 24%) minmax(0, 1fr);
+  gap: 6px 14px;
+  border-top: 1px solid var(--lab-border);
+  padding-block: 11px;
+}
+.horn-timeline .horn-era-date { color: var(--lab-copper); font-weight: 700; font-variant-numeric: tabular-nums; }
+.horn-timeline h3 { margin-bottom: 3px; }
+.horn-timeline p { max-width: 72ch; line-height: 1.48; }
+.horn-era-source { display: inline-block; margin-top: 4px; font-size: .82rem; }
+.horn-contrast { background: var(--lab-wash); border-radius: 8px; padding: 12px 14px; }
+.horn-contrast > p:not(.lab-note) { margin-top: 4px; line-height: 1.45; }
+.horn-side-pitches { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 9px 0 0; }
+.horn-side-pitches dt { color: var(--teal); font-size: .82rem; }
+.horn-side-pitches dd { margin: 2px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.horn-phrase { margin-top: 12px; }
+.horn-score { max-width: 40rem; margin-inline: auto; }
+.horn-fallback { padding: 16px 8px; text-align: center; font-weight: 650; }
+.horn-phrase figcaption { text-align: center; margin-bottom: 12px; }
+.horn-answer { background: var(--bg); border: 1px solid var(--lab-border); border-radius: 8px; padding: 10px 12px; }
+.horn-answer summary { cursor: pointer; font-weight: 700; color: var(--teal); }
+.horn-answer > p { margin-top: 8px; max-width: 72ch; line-height: 1.48; }
+.horn-phrase-table { width: min(100%, 37rem); margin-top: 8px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.horn-phrase-table :is(th, td) { text-align: start; padding: 5px 6px; border-bottom: 1px solid var(--lab-border); }
+.horn-hand-note { background: #eae5f1; font-weight: 700; }
+.horn-listen { display: inline-block; margin-top: 10px; }
+.horn-repertoire { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; list-style: none; padding: 0; margin: 0; }
+.horn-repertoire li { border-inline-start: 2px solid #aac2b4; padding-inline-start: 10px; }
+.horn-repertoire a { font-weight: 650; }
+.horn-repertoire p { margin-top: 4px; line-height: 1.45; }
+.horn-material { border-top: 1px solid var(--lab-border); padding-top: 12px; line-height: 1.48; }
+.horn-material ul { margin-block: 8px; padding-inline-start: 1.3rem; }
+.horn-material li { margin-block: 3px; }
+@media (max-width: 560px) {
+  .horn-timeline li, .horn-repertoire { grid-template-columns: 1fr; }
+  .horn-phrase-table { font-size: .87rem; }
+  .horn-phrase-table :is(th, td) { padding-inline: 3px; }
+}

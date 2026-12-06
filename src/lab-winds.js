@@ -47,6 +47,7 @@ const COPY = {
       tuba: 'Hier siehst du ein Modell mit vier Ventilen ohne Kompensation. Das vierte Ventil senkt um eine reine Quarte.',
     },
     source: 'Unterrichtsmaterial zu Luftsäulen, Holz- und Blechbläsern (GitHub-Zugriff erforderlich)', instrumentGuide: 'Zum Instrument',
+    hornHistory: 'Hörner im Wandel: Vom Naturhorn zum Doppelhorn',
   },
   en: {
     instrument: 'Instrument', names: { trumpet: 'B♭ trumpet', horn: 'F horn', trombone: 'Tenor trombone', tuba: 'F tuba' },
@@ -80,6 +81,7 @@ const COPY = {
       tuba: 'This model has four valves without compensation. The fourth valve lowers the pitch by a perfect fourth.',
     },
     source: 'Teaching material on air columns, woodwinds and brass (GitHub access required)', instrumentGuide: 'About the instrument',
+    hornHistory: 'Horns through time: From natural horn to double horn',
   },
 };
 
@@ -103,7 +105,7 @@ const GUIDES = {
 };
 const previous = new WeakMap();
 
-export function mountWindsLab(container, { language, play, stop, instrument, onInstrumentChange }) {
+export function mountWindsLab(container, { language, play, stop, instrument, onInstrumentChange, hornHistoryHref }) {
   const copy = COPY[language] ?? COPY.de;
   const state = previous.get(container) ?? { instrument: 'trumpet', partial: 3, shortcuts: true, settings: {} };
   if (Object.hasOwn(BRASS_INSTRUMENTS, instrument)) state.instrument = instrument;
@@ -119,6 +121,7 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
     <div class="wind-instruments" role="group" aria-label="${copy.instrument}">
       ${Object.keys(BRASS_INSTRUMENTS).map(id => `<button type="button" class="secondary-button" data-wind-instrument="${id}" aria-pressed="false">${copy.names[id]}</button>`).join('')}
     </div>
+    <p id="wind-history" class="lab-note" hidden><a id="wind-history-link" class="lab-spectrum-link">${copy.hornHistory}</a></p>
     <div class="lab-layout">
       <section class="lab-controls" aria-labelledby="wind-partials-title">
         <h2 id="wind-partials-title">${copy.partial}</h2>
@@ -161,6 +164,8 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
     </div>
   </div>`;
   const panel = get('.winds-lab');
+  const historyNote = get('#wind-history');
+  if (hornHistoryHref) get('#wind-history-link').href = hornHistoryHref;
   const figure = get('.wind-figure');
   const mechanism = get('#wind-mechanism');
   const partialButtons = Array.from(container.querySelectorAll('[data-wind-partial]'));
@@ -191,6 +196,7 @@ export function mountWindsLab(container, { language, play, stop, instrument, onI
     };
     title = copy.diagram(copy.names[id]);
     for (const button of instrumentButtons) button.setAttribute('aria-pressed', String(button.dataset.windInstrument === id));
+    historyNote.hidden = !hornHistoryHref || id !== 'horn';
     const count = valveSteps.length;
     const digitHint = count ? `${copy.valveKeys(count)} · ${copy.directPartials(count)}` : copy.digitKeys;
     setText('#wind-key-hint', `${hasSlide ? copy.slideKeys : copy.arrowKeys} · ${digitHint} · ${copy.replayKey}`);

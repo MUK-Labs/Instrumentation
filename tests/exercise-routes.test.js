@@ -18,6 +18,7 @@ test('all exercise URLs stay on the repository subpath and select their mode', (
     ['harmonics-set', 'harmonics.html', { mode: 'set' }],
     ['sound-labs', 'sound-labs.html', {}],
     ['orchestra', 'orchestra.html', {}],
+    ['horn-history', 'horn-history.html', {}],
     ['lab-strings', 'sound-labs.html', { lab: 'strings' }],
     ['lab-winds', 'sound-labs.html', { lab: 'winds' }],
     ['lab-woodwinds', 'sound-labs.html', { lab: 'woodwinds' }],
@@ -29,6 +30,22 @@ test('all exercise URLs stay on the repository subpath and select their mode', (
     assert.deepEqual(Object.fromEntries(url.searchParams), { ...params, lang: 'en' });
     assert.equal(url.hash, '');
   }
+});
+
+test('the horn lesson keeps language and original quiz context when reached from the valve lab', () => {
+  const source = root + '?instruments=strings&errors=written-range&fullscreen=1&preview=1';
+  const lab = follow('lab-winds', source, 'spot', { language: 'en', instrumentIds: ['horn-f'] });
+  lab.searchParams.set('brass', 'horn');
+  const lesson = follow('horn-history', lab, 'lab-winds');
+  assert.equal(lesson.pathname, '/Instrumentation/horn-history.html');
+  assert.equal(lesson.searchParams.get('lang'), 'en');
+  assert.equal(lesson.searchParams.get('fullscreen'), '1');
+  assert.equal(lesson.searchParams.get('instruments'), 'horn-f');
+  assert.equal(lesson.searchParams.has('lab'), false);
+  assert.equal(lesson.searchParams.has('brass'), false);
+  const back = follow('spot', lesson, 'horn-history');
+  assert.deepEqual(readExerciseLink(back.searchParams), readExerciseLink(new URL(source).searchParams));
+  assert.equal(back.searchParams.get('preview'), '1');
 });
 
 test('ordinary Spot errors resumes its local session when returning from another drill', () => {

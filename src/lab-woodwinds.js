@@ -5,6 +5,7 @@ import { polySpectraUrl } from './lab-spectra.js?v=1.13.0';
 
 const MIN_LENGTH = .65;
 const MAX_LENGTH = 1.2;
+const LENGTH_STEP = .01;
 const PARTIALS = 16;
 const DEFAULT_INSTRUMENT = 'clarinet';
 const PITCH_SCALE = {
@@ -22,7 +23,7 @@ const TEXT = {
     controls: 'Resonanzen und Rohrlänge', modes: 'Resonanzen', mode: n => `P${n} · ${n}. Teilton`, absent: n => `P${n} · keine Resonanz im Modell`,
     oddOnly: 'Im idealen Klarinettenrohr gibt es nur ungerade Resonanzen: P1, P3, P5 …',
     all: 'Das Rohrmodell hat bei jedem ganzzahligen Vielfachen des Grundtons eine Resonanz.',
-    keys: 'Tastenkürzel', keyHint: '↑ ↓ Resonanz wechseln und hören · Zahlentasten wählen P1–P10 (0 = P10) · Leertaste wiederholt',
+    keys: 'Tastenkürzel', keyHint: '↑ ↓ Resonanz wechseln und hören · ← kürzer, → länger · Zahlentasten wählen P1–P10 (0 = P10) · Leertaste wiederholt',
     length: 'Wirksame Rohrlänge', shorter: 'Kürzer', longer: 'Länger', reset: 'Auf klingend C4 zurücksetzen',
     lengthHint: 'Die Länge steht für die schwingende Luftsäule. Ein offenes Tonloch kann sie verkürzen; der Regler bildet keine Griffe nach.',
     start: 'Grundton · P1', selected: 'Gewählter Klangton', next: 'Erstes Überblasen',
@@ -48,7 +49,7 @@ const TEXT = {
     controls: 'Resonances and tube length', modes: 'Resonances', mode: n => `P${n} · partial ${n}`, absent: n => `P${n} · no resonance in the model`,
     oddOnly: 'The ideal clarinet bore has only odd resonances: P1, P3, P5 …',
     all: 'This tube model has a resonance at each whole-number multiple of the fundamental.',
-    keys: 'Keyboard shortcuts', keyHint: '↑ ↓ step and play a resonance · number keys select P1–P10 (0 = P10) · Space replays',
+    keys: 'Keyboard shortcuts', keyHint: '↑ ↓ step and play a resonance · ← shorter, → longer · number keys select P1–P10 (0 = P10) · Space replays',
     length: 'Effective tube length', shorter: 'Shorter', longer: 'Longer', reset: 'Reset to sounding C4',
     lengthHint: 'This is the length of the vibrating air column. Opening a tone hole can shorten it; the slider does not model fingerings.',
     start: 'Fundamental · P1', selected: 'Selected sounding pitch', next: 'First overblown pitch',
@@ -102,7 +103,7 @@ export function mountWoodwindsLab(container, { language, play, stop, instrument,
         </div>
         <div class="lab-field woodwind-length-control">
           <label for="woodwind-length">${copy.length} <output id="woodwind-length-readout" for="woodwind-length"></output></label>
-          <input id="woodwind-length" type="range" min="${MIN_LENGTH}" max="${MAX_LENGTH}" step=".01" value="${settings.lengthRatio}" aria-describedby="woodwind-length-help">
+          <input id="woodwind-length" type="range" min="${MIN_LENGTH}" max="${MAX_LENGTH}" step="${LENGTH_STEP}" value="${settings.lengthRatio}" aria-describedby="woodwind-length-help">
           <div class="woodwind-length-limits" aria-hidden="true"><span>${copy.shorter}</span><span>${copy.longer}</span></div>
           <p class="lab-note" id="woodwind-length-help">${copy.lengthHint}</p>
           <button type="button" class="secondary-button" id="woodwind-reset-length">${copy.reset}</button>
@@ -169,6 +170,7 @@ export function mountWoodwindsLab(container, { language, play, stop, instrument,
     slider.value = String(settings.lengthRatio);
     const length = cm(data.length);
     slider.setAttribute('aria-valuetext', length);
+    slider.setAttribute('aria-describedby', settings.shortcuts ? 'woodwind-length-help woodwind-key-hint' : 'woodwind-length-help');
     setText('length-readout', length);
     setText('mode-help', oddOnly ? copy.oddOnly : copy.all);
     setText('bore', copy.bores[data.bore]);
@@ -224,21 +226,38 @@ export function mountWoodwindsLab(container, { language, play, stop, instrument,
     void step(0);
   }
 
+  function setLength(ratio) {
+    const next = Math.min(MAX_LENGTH, Math.max(MIN_LENGTH, ratio));
+    if (next === settings.lengthRatio) return;
+    cancelAudio();
+    settings.lengthRatio = next;
+    render();
+  }
+
   function handleKey(event) {
     if (!settings.shortcuts || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey
       || doc.querySelector('dialog[open]')) return;
-    const target = event.target;
+    const { target, key } = event;
     if (target !== doc && target !== doc.body && target !== doc.documentElement && !panel.contains(target)) return;
-    if (target?.isContentEditable || target?.closest?.('input, select, textarea, [role="textbox"], [role="slider"], [role="combobox"]')) return;
+    const lengthStep = key === 'ArrowLeft' ? -1 : key === 'ArrowRight' ? 1 : 0;
+    const modeStep = key === 'ArrowDown' ? -1 : key === 'ArrowUp' ? 1 : 0;
+    const arrow = lengthStep || modeStep;
+    if (target === slider ? !arrow : target?.isContentEditable
+      || target?.closest?.('input, select, textarea, [role="textbox"], [role="slider"], [role="combobox"]')) return;
+
+    // Consume arrows even at a limit, so a focused slider cannot move on a resonance key.
+    if (arrow) event.preventDefault();
+    if (lengthStep) {
+      setLength(Number((settings.lengthRatio + lengthStep * LENGTH_STEP).toFixed(2)));
+      return;
+    }
     let partial;
-    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-      const step = event.key === 'ArrowUp' ? 1 : -1;
-      partial = data.series[settings.modeIndex + step];
-    } else if (event.repeat) return;
-    else if (/^[0-9]$/.test(event.key)) partial = Number(event.key) || 10;
-    else if ((event.key === ' ' || event.key === 'Spacebar') && !target?.closest?.(INTERACTIVE)) partial = data.partial;
+    if (modeStep) partial = data.series[settings.modeIndex + modeStep];
+    else if (event.repeat) return;
+    else if (/^[0-9]$/.test(key)) partial = Number(key) || 10;
+    else if ((key === ' ' || key === 'Spacebar') && !target?.closest?.(INTERACTIVE)) partial = data.partial;
     if (!data.series.includes(partial)) return;
-    event.preventDefault();
+    if (!arrow) event.preventDefault();
     audition([partial], partialButtons.includes(doc.activeElement));
   }
 
@@ -257,16 +276,8 @@ export function mountWoodwindsLab(container, { language, play, stop, instrument,
     if (partialButton && !partialButton.disabled) audition([Number(partialButton.dataset.woodwindPartial)], doc.activeElement === partialButton);
   });
 
-  slider.addEventListener('input', () => {
-    cancelAudio();
-    settings.lengthRatio = Number(slider.value);
-    render();
-  });
-  get('reset-length').addEventListener('click', () => {
-    cancelAudio();
-    settings.lengthRatio = 1;
-    render();
-  });
+  slider.addEventListener('input', () => setLength(Number(slider.value)));
+  get('reset-length').addEventListener('click', () => setLength(1));
   get('shortcuts').addEventListener('change', event => {
     settings.shortcuts = event.target.checked;
     render();

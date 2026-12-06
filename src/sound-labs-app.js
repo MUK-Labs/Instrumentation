@@ -61,7 +61,7 @@ const LABS = {
     graphic: '<path d="M16 43H253m-190 0v48q0 12 12 12h13q12 0 12-12V43m29 0v48q0 12 12 12h13q12 0 12-12V43m27 0v48q0 12 12 12h13q12 0 12-12V43" stroke="#98a799" stroke-width="5"/><path d="M16 43H129v48q0 12 12 12h13q12 0 12-12V43h87" stroke="#286857" stroke-width="5"/><path d="M252 43q12-4 18-14v28q-6-10-18-14Z" fill="#286857"/><path d="M62 24h39m28 0h38m27 0h38" stroke="#a45831" stroke-width="3"/>',
   },
   woodwinds: {
-    load: async () => (await import('./lab-woodwinds.js?v=1.16.1')).mountWoodwindsLab,
+    load: async () => (await import('./lab-woodwinds.js?v=1.16.2')).mountWoodwindsLab,
     graphic: '<path d="M27 29H251M27 61H251" stroke="#286857" stroke-width="2.5"/><path d="M22 30v30" stroke="#986345" stroke-width="4"/><path d="M30 45C52 27 80 27 106 45S154 63 182 45S224 27 248 45" stroke="#83a591" stroke-width="2"/><path d="M24 96L249 73M24 96L249 117" stroke="#286857" stroke-width="2.5"/><path d="M27 96H249" stroke="#90a497" stroke-dasharray="3 5"/>',
   },
   percussion: {

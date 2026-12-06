@@ -13,6 +13,9 @@ const STRING_KEYS = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, h: 11, b: 11 };
 const MIN_DIVISION = 2, MAX_DIVISION = 12;
 const MAX_STOPPED = 24;
 const NUMBERED_FRETS = new Set([3, 5, 7, 9, 12, 15, 19, 24]);
+const INTERVAL_MARKS = [[5, 4], [7, 5], [12, 8], [19, 12], [24, 15]];
+const NATURAL_SEMITONES = [0, 2, 4, 5, 7, 9, 11];
+const INTERVAL_LETTER_STEPS = [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6];
 
 const COPY = {
   de: {
@@ -24,8 +27,12 @@ const COPY = {
     keys: 'Tastenkürzel', motionKeys: '← / → Fest greifen · ↑ / ↓ Knotennummer · N / M Zupfpunkt · Z Flageolett zupfen',
     selectionKeys: letters => `2–12 tippen: Teilung der Saite · ${letters}: Leersaite`,
     guitarKeys: 'E erneut drücken: andere E-Saite.', divisionPending: 'Nach 1: Drücke 0, 1 oder 2.',
-    stage: 'Wo schwingt die Saite?', nut: 'Sattel', bridge: 'Steg', finger: 'Greiffinger',
+    stage: 'Wo schwingt die Saite?', nut: 'Sattel', bridge: 'Steg',
     fret: n => n ? `${n}. Bund` : 'Leersaite', fretGuide: n => `Schematisches Griffbrett mit Bünden 1 bis ${n}`,
+    intervalGuide: 'Gestrichelte Marken: gleichstufige Intervalle über der Leersaite (r = rein).', perfect: 'r',
+    intervals: ['Leersaite', 'kleine Sekunde', 'große Sekunde', 'kleine Terz', 'große Terz', 'reine Quarte', 'Tritonus',
+      'reine Quinte', 'kleine Sexte', 'große Sexte', 'kleine Septime', 'große Septime'],
+    octave: 'Oktave', twelfth: 'Duodezime', doubleOctave: 'Doppeloktave',
     active: 'aktive Länge', contact: 'Berührung', excited: 'Zupfpunkt',
     base: 'Grundton', partial: 'Tiefster passender Teilton', sound: 'Flageolett',
     spectrum: 'Leersaiten in PolySpectra öffnen',
@@ -45,8 +52,12 @@ const COPY = {
     keys: 'Keyboard shortcuts', motionKeys: '← / → Stop the string · ↑ / ↓ Node number · N / M Pluck position · Z Play harmonic',
     selectionKeys: letters => `Type 2–12: String divisions · ${letters}: Open string`,
     guitarKeys: 'Press E again for the other E string.', divisionPending: 'After 1: Press 0, 1 or 2.',
-    stage: 'Where does the string vibrate?', nut: 'Nut', bridge: 'Bridge', finger: 'Stopping finger',
+    stage: 'Where does the string vibrate?', nut: 'Nut', bridge: 'Bridge',
     fret: n => n ? `Fret ${n}` : 'Open string', fretGuide: n => `Schematic fretboard with frets 1 to ${n}`,
+    intervalGuide: 'Dashed marks: equal-tempered intervals above the open string (P = perfect).', perfect: 'P',
+    intervals: ['Open string', 'minor second', 'major second', 'minor third', 'major third', 'perfect fourth', 'tritone',
+      'perfect fifth', 'minor sixth', 'major sixth', 'minor seventh', 'major seventh'],
+    octave: 'octave', twelfth: 'perfect twelfth', doubleOctave: 'double octave',
     active: 'active length', contact: 'Touch point', excited: 'Pluck position',
     base: 'Fundamental', partial: 'Lowest matching partial', sound: 'Harmonic',
     spectrum: 'Open string spectra in PolySpectra',
@@ -98,6 +109,25 @@ export function stringLabModes(fundamental, lowestMode, pluckPosition) {
 function pitchName(midi, de) {
   const names = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', de ? 'H' : 'B'];
   return names[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
+}
+
+function intervalName(semitones, text) {
+  if (semitones === 12) return text.octave;
+  if (semitones === 19) return text.twelfth;
+  if (semitones === 24) return text.doubleOctave;
+  return semitones > 12 ? `${text.octave} + ${text.intervals[semitones - 12]}` : text.intervals[semitones];
+}
+
+function intervalPitchName(openMidi, semitones, de) {
+  const rootLetter = NATURAL_SEMITONES.indexOf(openMidi % 12);
+  if (rootLetter < 0) return pitchName(openMidi + semitones, de);
+  const targetStep = rootLetter + INTERVAL_LETTER_STEPS[semitones % 12] + 7 * Math.floor(semitones / 12);
+  const letter = targetStep % 7;
+  const octave = Math.floor(openMidi / 12) + Math.floor(targetStep / 7) - 1;
+  const accidental = openMidi + semitones - ((octave + 1) * 12 + NATURAL_SEMITONES[letter]);
+  // Spell the pitch to match the named interval (e.g. E–G♯ for a major third).
+  const name = de && letter === 6 && accidental === 0 ? 'H' : 'CDEFGAB'[letter];
+  return name + (accidental < 0 ? '♭'.repeat(-accidental) : '♯'.repeat(accidental)) + octave;
 }
 
 export function stringSpectrumSources(instrument, language = 'de') {
@@ -156,6 +186,7 @@ export function mountStringsLab(container, { language, play, stop }) {
           <desc id="strings-svg-desc"></desc>
           <rect x="14" y="58" width="612" height="73" rx="9" class="strings-bed"/>
           <g id="strings-fretboard" visibility="hidden" aria-hidden="true"></g>
+          <g id="strings-interval-marks" visibility="hidden" aria-hidden="true"></g>
           <line x1="${START}" y1="${Y}" x2="${END}" y2="${Y}" class="strings-inactive"/>
           <line id="strings-active-line" y1="${Y}" x2="${END}" y2="${Y}" class="strings-active-line"/>
           <path id="strings-envelope" class="strings-envelope"/>
@@ -164,7 +195,7 @@ export function mountStringsLab(container, { language, play, stop }) {
           <text x="${START}" y="48">${t.nut}</text><text x="${END}" y="48" text-anchor="end">${t.bridge}</text>
           <g id="strings-nodes"></g>
           <line id="strings-finger" y1="83" y2="121" class="strings-end"/>
-          <text id="strings-finger-label" y="147">${t.finger}</text>
+          <text id="strings-finger-label" y="147"></text>
           <circle id="strings-touch" cy="${Y}" r="7" class="strings-contact"/>
           <path id="strings-excite" class="strings-excite"/>
           <text id="strings-active-label" x="${END}" y="167" text-anchor="end" class="strings-length"></text>
@@ -174,6 +205,7 @@ export function mountStringsLab(container, { language, play, stop }) {
           <span><i class="strings-dot strings-dot-contact"></i>${t.contact} <output id="strings-fraction-value"></output></span>
           <span><i class="strings-dot strings-dot-excite"></i>${t.excited}</span>
         </div>
+        <p class="lab-note strings-hint" id="strings-interval-guide" hidden>${t.intervalGuide}</p>
         <p class="lab-note strings-hint">${t.pluckHint}</p>
         <dl class="lab-metrics strings-readout">
           <div><dt>${t.base}</dt><dd id="strings-base"></dd></div>
@@ -223,18 +255,27 @@ export function mountStringsLab(container, { language, play, stop }) {
   let state, frame, generation = 0, divisionPrefix = false;
   const x = t => START + LENGTH * t;
   const activeX = (t, st = state) => x(st.stopPoint + st.active * t);
+  const stopX = semitones => x(1 - activeLengthRatio(semitones));
   function drawFretboard() {
-    const fretX = fret => x(1 - activeLengthRatio(fret));
     const board = $('fretboard');
-    board.append(node('rect', { x: START, y: 82, width: fretX(MAX_STOPPED) - START, height: 40, class: 'strings-fretboard-strip' }));
+    board.append(node('rect', { x: START, y: 82, width: stopX(MAX_STOPPED) - START, height: 40, class: 'strings-fretboard-strip' }));
     for (let fret = 1; fret <= MAX_STOPPED; fret++) {
-      const position = fretX(fret);
+      const position = stopX(fret);
       board.append(node('line', { x1: position, x2: position, y1: 82, y2: 122, class: 'strings-fret' }));
       if (NUMBERED_FRETS.has(fret)) {
         const label = node('text', { x: position, y: 48, 'text-anchor': 'middle', class: 'strings-fret-number' });
         label.textContent = String(fret);
         board.append(label);
       }
+    }
+  }
+  function drawIntervalMarks() {
+    const guide = $('interval-marks');
+    for (const [semitones, ordinal] of INTERVAL_MARKS) {
+      const position = stopX(semitones);
+      const label = node('text', { x: position, y: 48, 'text-anchor': 'middle', class: 'strings-interval-number' });
+      label.textContent = t.perfect + ordinal;
+      guide.append(node('line', { x1: position, x2: position, y1: 61, y2: 128, class: 'strings-interval-mark' }), label);
     }
   }
   function wavePath(st, mode, amplitude) {
@@ -275,27 +316,34 @@ export function mountStringsLab(container, { language, play, stop }) {
     cancelWave();
     const stopped = Number(stopSlider.value);
     const fretted = TUNINGS[instruments.value].fretted;
+    const openMidi = Number(tuning.value);
+    const stopLabel = fretted ? t.fret(stopped) : intervalName(stopped, t);
     const touchPart = Number(numerator.value), divisions = Number(denominator.value);
-    state = stringLabState(Number(tuning.value), stopped, touchPart, divisions);
+    state = stringLabState(openMidi, stopped, touchPart, divisions);
     const pluck = Number(pluckSlider.value) / 100;
     write('stop-value', stopped ? '+' + stopped : '0');
-    stopSlider.setAttribute('aria-valuetext', stopped + ' ' + t.semitones);
+    stopSlider.setAttribute('aria-valuetext', `${stopped} ${t.semitones}${fretted ? '' : ' · ' + stopLabel}`);
     write('pluck-value', pct(pluck));
     pluckSlider.setAttribute('aria-valuetext', pct(pluck));
-    write('base', pitchName(Number(tuning.value) + stopped, de) + ' · ' + hz(state.fundamental));
+    const fundamentalPitch = fretted ? pitchName(openMidi + stopped, de) : intervalPitchName(openMidi, stopped, de);
+    write('base', fundamentalPitch + ' · ' + hz(state.fundamental));
     const reduced = state.numerator + '/' + state.partial;
     const requested = touchPart + '/' + divisions;
     write('fraction-value', requested === reduced ? requested : requested + ' = ' + reduced);
     write('partial', String(state.partial));
     const cents = Math.abs(state.cents) >= .05 ? ` (${state.cents > 0 ? '+' : '−'}${number.format(Math.abs(state.cents))} ¢)` : '';
-    write('sound', hz(state.frequency) + ' · ≈ ' + pitchName(state.nearest, de) + cents);
+    const harmonicPitch = !fretted && (state.nearest - openMidi - stopped) % 12 === 0
+      ? intervalPitchName(openMidi, state.nearest - openMidi, de) : pitchName(state.nearest, de);
+    write('sound', hz(state.frequency) + ' · ≈ ' + harmonicPitch + cents);
     write('active-label', pct(state.active) + ' · ' + t.active);
     const start = x(state.stopPoint), touch = x(state.touchPoint), pluckAt = activeX(pluck);
     set('fretboard', { visibility: fretted ? 'visible' : 'hidden' });
+    set('interval-marks', { visibility: fretted ? 'hidden' : 'visible' });
+    $('interval-guide').hidden = Boolean(fretted);
     set('active-line', { x1: start });
     set('finger', { x1: start, x2: start, visibility: stopped ? 'visible' : 'hidden' });
     set('finger-label', { x: start, visibility: stopped ? 'visible' : 'hidden', 'text-anchor': start < 105 ? 'start' : 'middle' });
-    write('finger-label', fretted ? t.fret(stopped) : t.finger);
+    write('finger-label', stopLabel);
     set('touch', { cx: touch });
     set('excite', { d: `M${pluckAt - 6} 69h12l-6 10z` });
     set('hit', { x: start, width: END - start });
@@ -305,8 +353,8 @@ export function mountStringsLab(container, { language, play, stop }) {
       nodes.push(node('circle', { cx: activeX(k / state.partial), cy: Y, r: 3.4, class: 'strings-node' }));
     }
     $('nodes').replaceChildren(...nodes);
-    const fretDescription = fretted ? `${t.fretGuide(MAX_STOPPED)}. ${t.fret(stopped)}. ` : '';
-    write('svg-desc', `${fretDescription}${t.active}: ${pct(state.active)}; ${t.contact}: ${reduced}; ${t.partial}: ${state.partial}.`);
+    const scaleDescription = fretted ? `${t.fretGuide(MAX_STOPPED)}.` : t.intervalGuide;
+    write('svg-desc', `${scaleDescription} ${stopLabel}. ${t.active}: ${pct(state.active)}; ${t.contact}: ${reduced}; ${t.partial}: ${state.partial}.`);
   }
   async function pluck(kind) {
     cancelWave();
@@ -484,6 +532,7 @@ export function mountStringsLab(container, { language, play, stop }) {
   refreshTunings();
   refreshFractions();
   drawFretboard();
+  drawIntervalMarks();
   describeShortcuts();
   update();
   return () => {

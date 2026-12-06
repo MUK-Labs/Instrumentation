@@ -6,10 +6,11 @@
 .strings-stage svg { display: block; width: 100%; height: auto; margin: 4px 0 0; }
 .strings-stage svg text { fill: var(--ink); font-size: 15px; font-family: var(--sans); }
 .strings-stage svg .strings-length { font-size: 14px; fill: var(--muted); }
-.strings-stage svg .strings-fret-number { font-size: 18px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.strings-stage svg :is(.strings-fret-number, .strings-interval-number) { font-size: 18px; fill: var(--muted); font-variant-numeric: tabular-nums; }
 .strings-bed { fill: #edf2eb; }
 .strings-fretboard-strip { fill: #e0e9df; }
 .strings-fret { stroke: #8b9b8e; stroke-width: 1.5; }
+.strings-interval-mark { stroke: #737e90; stroke-width: 1.5; stroke-dasharray: 3 3; }
 .strings-inactive, .strings-active-line { stroke-width: 3; stroke-linecap: round; }
 .strings-inactive { stroke: #9daea7; }
 .strings-active-line, .strings-wave { stroke: var(--teal); }

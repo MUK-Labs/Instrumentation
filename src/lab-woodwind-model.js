@@ -6,6 +6,7 @@ const ODD_PARTIALS = Object.freeze(PARTIALS.filter(partial => partial % 2));
 const model = (id, bore) => ({ id, bore });
 export const WOODWIND_MODELS = {
   flute: model('flute', 'open-cylinder'),
+  recorder: model('recorder', 'open-cylinder'),
   clarinet: model('clarinet', 'closed-cylinder'),
   oboe: model('oboe', 'cone'),
   saxophone: model('saxophone', 'cone'),
@@ -62,8 +63,9 @@ const SYNTH_AMPLITUDES = {
 };
 
 /** A simple ear-training cue; these colors are synthetic, not measured spectra. */
-export function woodwindSoundModes(bore, frequency) {
-  return (SYNTH_AMPLITUDES[bore] ?? [1]).flatMap((amplitude, index) => amplitude > 0
+export function woodwindSoundModes(bore, frequency, instrument) {
+  const amplitudes = instrument === 'recorder' ? [1, .23, .09, .04] : SYNTH_AMPLITUDES[bore] ?? [1];
+  return amplitudes.flatMap((amplitude, index) => amplitude > 0
     ? [{ frequency: frequency * (index + 1), amplitude }]
     : []);
 }

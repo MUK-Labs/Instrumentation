@@ -1,26 +1,32 @@
-import { woodwindPressure } from './lab-woodwind-model.js?v=1.16.0';
+import { woodwindPressure } from './lab-woodwind-model.js?v=1.17.1';
 
 const LABELS = {
   de: {
-    instrument: { flute: 'Querflöte', clarinet: 'Klarinette', oboe: 'Oboe', saxophone: 'Saxophon', bassoon: 'Fagott' },
+    instrument: { flute: 'Querflöte', recorder: 'Blockflöte', clarinet: 'Klarinette', oboe: 'Oboe', saxophone: 'Saxophon', bassoon: 'Fagott' },
     shape: { 'open-cylinder': 'beidseitig offener Zylinder', 'closed-cylinder': 'einseitig geschlossener Zylinder', cone: 'idealer Konus' },
+    recorderShape: 'beidseitig offenes Rohrmodell', recorderEdge: 'Windkanal → Labium',
+    recorderVent: 'Daumenloch (schematisch)', recorderVentOpen: 'Daumenloch · leicht geöffnet',
     edge: 'Mundloch · akustisch offen', reed: 'Einfachrohrblatt', doubleReed: 'Doppelrohrblatt',
     open: 'Offenes Rohrende', apex: 'virtuelle Spitze', vent: 'ideale Registeröffnung',
     pressure: 'Schalldruckabweichung', length: 'wirksame Länge L', node: 'Druckknoten',
     above: 'Überdruck', below: 'Unterdruck',
     snapshot: 'Momentaufnahme. Die Druckabweichung wechselt im Laufe der Schwingung ihr Vorzeichen.',
     cone: 'Der gestrichelte Teil ergänzt das reale, abgeschnittene Rohr zur idealen Kegelspitze.',
+    recorder: 'Das schematische Daumenloch liegt am Druckknoten von P2. Die Zeichnung zeigt keine Griffposition.',
     title: (name, shape, partial) => `${name}: ${shape}. Schalldruck der Mode P${partial}.`,
   },
   en: {
-    instrument: { flute: 'Flute', clarinet: 'Clarinet', oboe: 'Oboe', saxophone: 'Saxophone', bassoon: 'Bassoon' },
+    instrument: { flute: 'Flute', recorder: 'Recorder', clarinet: 'Clarinet', oboe: 'Oboe', saxophone: 'Saxophone', bassoon: 'Bassoon' },
     shape: { 'open-cylinder': 'cylinder open at both ends', 'closed-cylinder': 'cylinder closed at one end', cone: 'ideal cone' },
+    recorderShape: 'pipe model open at both ends', recorderEdge: 'Windway → labium',
+    recorderVent: 'Thumb hole (schematic)', recorderVentOpen: 'Thumb hole · slightly open',
     edge: 'Embouchure · acoustically open', reed: 'Single reed', doubleReed: 'Double reed',
     open: 'Open pipe end', apex: 'virtual apex', vent: 'ideal register vent',
     pressure: 'Sound pressure deviation', length: 'effective length L', node: 'Pressure node',
     above: 'Positive pressure', below: 'Negative pressure',
     snapshot: 'A snapshot. The pressure deviation changes sign during the oscillation.',
     cone: 'The dashed extension completes the real, truncated bore to its ideal apex.',
+    recorder: 'The schematic thumb hole sits at a pressure node of P2. The diagram does not show a fingering.',
     title: (name, shape, partial) => `${name}: ${shape}. Sound pressure in mode P${partial}.`,
   },
 };
@@ -45,10 +51,19 @@ function nodeFractions(bore, partial) {
     (_, index) => (index + (bore === 'open-cylinder' ? 0 : 1)) / partial);
 }
 
+function recorderHead(top, bottom) {
+  const jet = top + 2;
+  return path('woodwind-recorder-head', `M14 ${top - 14}h29q5 0 5 5v6H14Z
+    M14 ${top + 6}h32L${X0} ${BORE}V${bottom}Q34 ${bottom} 14 ${top + 19}Z`)
+    + path('woodwind-recorder-labium', `M${X0} ${jet}l16 -13h14`)
+    + path('woodwind-recorder-jet', `M10 ${jet}H${X0 - 3}m-5 -3 5 3 -5 3`);
+}
+
 function boreDrawing(state, copy, span, vent) {
   const end = X0 + span;
   const cone = state.bore === 'cone';
   const openCylinder = state.bore === 'open-cylinder';
+  const recorder = state.id === 'recorder';
   const doubleReed = ['oboe', 'bassoon'].includes(state.id);
   const truncation = .12;
   const start = cone ? X0 + span * truncation : X0;
@@ -58,7 +73,7 @@ function boreDrawing(state, copy, span, vent) {
   const bottom = BORE + innerRadius;
   const topEnd = BORE - outletRadius;
   const bottomEnd = BORE + outletRadius;
-  const cap = openCylinder ? copy.edge : doubleReed ? copy.doubleReed : copy.reed;
+  const cap = recorder ? copy.recorderEdge : openCylinder ? copy.edge : doubleReed ? copy.doubleReed : copy.reed;
   const outletLabel = end < 535
     ? text(copy.open, end + 9, 30, 'woodwind-bore-label')
     : text(copy.open, end, 30, 'woodwind-bore-label', 'end');
@@ -68,21 +83,23 @@ function boreDrawing(state, copy, span, vent) {
     ? path('woodwind-virtual-wall', `M${start} ${top}L${X0} ${BORE}L${start} ${bottom}`)
       + text(copy.apex, X0 - 20, BORE + 34, 'woodwind-diagram-muted')
     : '';
-  const inlet = openCylinder
-    ? path('woodwind-mouth-opening', `M${X0 - 9} ${top + 2}v7m0 ${bottom - top - 18}v7`)
+  const inlet = recorder
+    ? recorderHead(top, bottom)
+    : openCylinder ? path('woodwind-mouth-opening', `M${X0 - 9} ${top + 2}v7m0 ${bottom - top - 18}v7`)
     : doubleReed
       ? path('woodwind-reed', `M${start - 12} ${BORE - 5}q8 6 12 4M${start - 12} ${BORE + 5}q8 -6 12 -4`)
       : path('woodwind-reed', `M${start - 13} ${BORE - 7}L${start + 1} ${BORE - 1}M${start} ${top}V${bottom}`);
-  const registerX = X0 + span * (cone ? .5 : 1 / 3);
+  const registerX = X0 + span * (cone || recorder ? .5 : 1 / 3);
   const registerY = cone ? BORE - 17 : BORE - 20;
-  const register = openCylinder ? ''
+  const registerLabel = recorder ? (vent ? copy.recorderVentOpen : copy.recorderVent) : copy.vent;
+  const register = openCylinder && !recorder ? ''
     : `<g class="woodwind-register${vent ? ' woodwind-register-active' : ''}">
       ${line('woodwind-vent-guide', registerX, 65, registerX, registerY)}
       <circle cx="${number(registerX)}" cy="${number(registerY)}" r="4"/>
-      ${text(copy.vent, registerX, 56, 'woodwind-diagram-muted', 'middle')}
+      ${text(registerLabel, registerX, 56, 'woodwind-diagram-muted', 'middle')}
     </g>`;
 
-  return `${text(cap, start, 30, 'woodwind-bore-label')}
+  return `${text(cap, recorder ? 17 : start, 30, 'woodwind-bore-label')}
     ${outletLabel}
     ${tube}${walls}${extension}${inlet}${register}
     ${line('woodwind-open-guide', end, topEnd, end, bottomEnd)}
@@ -119,7 +136,8 @@ export function renderWoodwindDiagram(state, { language = 'de', vent = false } =
   const copy = LABELS[language] ?? LABELS.de;
   const { bore, id, partial, length, referenceLength } = state;
   const span = 489 * Math.min(1.34, Math.max(.60, length / referenceLength));
-  const title = copy.title(copy.instrument[id], copy.shape[bore], partial);
+  const title = copy.title(copy.instrument[id], id === 'recorder' ? copy.recorderShape : copy.shape[bore], partial);
+  const explanation = id === 'recorder' ? copy.recorder : bore === 'cone' ? copy.cone : '';
 
   return `<figure class="woodwind-figure">
     <svg class="woodwind-visual" viewBox="0 0 760 307" role="img" aria-label="${escape(title)}" data-woodwind-bore="${escape(bore)}">
@@ -128,7 +146,7 @@ export function renderWoodwindDiagram(state, { language = 'de', vent = false } =
     </svg>
     <figcaption class="woodwind-diagram-caption">
       <span class="woodwind-diagram-key"><span><i class="woodwind-diagram-key-positive"></i>${escape(copy.above)}</span><span><i class="woodwind-diagram-key-negative"></i>${escape(copy.below)}</span><span><i class="woodwind-diagram-key-node"></i>${escape(copy.node)}</span></span>
-      <span>${escape(copy.snapshot)}${bore === 'cone' ? ' ' + escape(copy.cone) : ''}</span>
+      <span>${escape(copy.snapshot)}${explanation ? ' ' + escape(explanation) : ''}</span>
     </figcaption>
   </figure>`;
 }

@@ -1,5 +1,5 @@
-import { WOODWIND_MODELS, woodwindLabState, woodwindSoundModes } from './lab-woodwind-model.js?v=1.16.0';
-import { renderWoodwindDiagram } from './lab-woodwind-diagram.js?v=1.16.0';
+import { WOODWIND_MODELS, woodwindLabState, woodwindSoundModes } from './lab-woodwind-model.js?v=1.17.1';
+import { renderWoodwindDiagram } from './lab-woodwind-diagram.js?v=1.17.1';
 import { renderBrassPitchLadder } from './lab-brass-pitch.js?v=1.16.0';
 import { polySpectraUrl } from './lab-spectra.js?v=1.13.0';
 
@@ -18,8 +18,10 @@ const INTERACTIVE = 'button, a[href], input, select, textarea, [role="button"], 
 const TEXT = {
   de: {
     instrument: 'Instrument',
-    names: { flute: 'Querflöte', clarinet: 'Klarinette', oboe: 'Oboe', saxophone: 'Saxophon', bassoon: 'Fagott' },
+    names: { flute: 'Querflöte', recorder: 'Blockflöte', clarinet: 'Klarinette', oboe: 'Oboe', saxophone: 'Saxophon', bassoon: 'Fagott' },
     bores: { 'open-cylinder': 'Offener Zylinder', 'closed-cylinder': 'Einseitig geschlossener Zylinder', cone: 'Konische Bohrung' },
+    recorderBore: 'Offenes Rohrmodell',
+    recorderExplanation: 'Der Windkanal im Schnabel führt den Luftstrahl zum Labium. Am Fenster ist das Rohr akustisch offen. Im Modell liegt die nächste Resonanz bei P2, eine Oktave höher. Bei vielen Tönen der oberen Lage hilft ein leicht geöffnetes Daumenloch. Das gemeinsame klingende C4 entspricht dem tiefsten Ton einer Tenorblockflöte.',
     controls: 'Resonanzen und Rohrlänge', modes: 'Resonanzen', mode: n => `P${n} · ${n}. Teilton`, absent: n => `P${n} · keine Resonanz im Modell`,
     oddOnly: 'Im idealen Klarinettenrohr gibt es nur ungerade Resonanzen: P1, P3, P5 …',
     all: 'Das Rohrmodell hat bei jedem ganzzahligen Vielfachen des Grundtons eine Resonanz.',
@@ -44,8 +46,10 @@ const TEXT = {
   },
   en: {
     instrument: 'Instrument',
-    names: { flute: 'Flute', clarinet: 'Clarinet', oboe: 'Oboe', saxophone: 'Saxophone', bassoon: 'Bassoon' },
+    names: { flute: 'Flute', recorder: 'Recorder', clarinet: 'Clarinet', oboe: 'Oboe', saxophone: 'Saxophone', bassoon: 'Bassoon' },
     bores: { 'open-cylinder': 'Open cylinder', 'closed-cylinder': 'Cylinder closed at one end', cone: 'Conical bore' },
+    recorderBore: 'Open pipe model',
+    recorderExplanation: 'The windway in the beak directs the air jet onto the labium. The pipe is acoustically open at the window. In the model, the next resonance is P2, an octave higher. Partly opening the thumb hole helps with many upper-register notes. The shared sounding C4 is the lowest note of a tenor recorder.',
     controls: 'Resonances and tube length', modes: 'Resonances', mode: n => `P${n} · partial ${n}`, absent: n => `P${n} · no resonance in the model`,
     oddOnly: 'The ideal clarinet bore has only odd resonances: P1, P3, P5 …',
     all: 'This tube model has a resonance at each whole-number multiple of the fundamental.',
@@ -156,6 +160,7 @@ export function mountWoodwindsLab(container, { language, play, stop, instrument,
     data = woodwindLabState(settings.instrument, settings);
     settings.modeIndex = data.series.indexOf(data.partial);
     const oddOnly = data.bore === 'closed-cylinder';
+    const recorder = data.id === 'recorder';
     for (const button of instrumentButtons) button.setAttribute('aria-pressed', String(button.dataset.woodwindInstrument === settings.instrument));
     for (const button of partialButtons) {
       const n = Number(button.dataset.woodwindPartial);
@@ -173,9 +178,9 @@ export function mountWoodwindsLab(container, { language, play, stop, instrument,
     slider.setAttribute('aria-describedby', settings.shortcuts ? 'woodwind-length-help woodwind-key-hint' : 'woodwind-length-help');
     setText('length-readout', length);
     setText('mode-help', oddOnly ? copy.oddOnly : copy.all);
-    setText('bore', copy.bores[data.bore]);
+    setText('bore', recorder ? copy.recorderBore : copy.bores[data.bore]);
     get('diagram').innerHTML = renderWoodwindDiagram(data, {
-      language, vent: data.bore !== 'open-cylinder' && data.partial === data.nextPartial,
+      language, vent: (recorder || data.bore !== 'open-cylinder') && data.partial === data.nextPartial,
     });
     get('pitch-ladder').innerHTML = renderBrassPitchLadder({
       ...PITCH_SCALE, fundamental: data.fundamental, partial: data.partial,
@@ -185,7 +190,7 @@ export function mountWoodwindsLab(container, { language, play, stop, instrument,
     setText('frequency', `P${data.partial} · ${hz(data.frequency)}`);
     setText('interval', copy.upperReadout(oddOnly ? copy.twelfth : copy.octave, data.nextPartial));
     setText('detune', oddOnly ? copy.approximateEt(rounded(1200 * Math.log2(data.nextPartial) - 1900)) : '');
-    setText('explanation', copy.explanation[data.bore]);
+    setText('explanation', recorder ? copy.recorderExplanation : copy.explanation[data.bore]);
 
     const spectrum = get('spectrum');
     spectrum.textContent = oddOnly ? copy.comparisonSpectrum : copy.spectrum;
@@ -213,7 +218,7 @@ export function mountWoodwindsLab(container, { language, play, stop, instrument,
       settings.modeIndex = data.series.indexOf(partial);
       render();
       if (focus) partialButtons[partial - 1].focus({ preventScroll: true });
-      const sounded = await play(woodwindSoundModes(data.bore, data.frequency), { duration, attack: .05 });
+      const sounded = await play(woodwindSoundModes(data.bore, data.frequency, data.id), { duration, attack: .05 });
       if (!sounded || ticket !== revision || !panel.isConnected) return;
       panel.classList.add('woodwind-sounding');
       setText('playing', copy.playing(data.partial));

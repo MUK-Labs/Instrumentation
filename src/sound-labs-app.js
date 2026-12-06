@@ -13,7 +13,7 @@ const COPY = {
     'strings-topic': 'SAITEN · FLAGEOLETTS', 'winds-topic': 'BLECHBLÄSER · NATURTONREIHE', 'woodwinds-topic': 'HOLZBLÄSER · ÜBERBLASEN', 'percussion-topic': 'SCHLAGWERK · MEMBRAN',
     'strings-detail': 'Verkürze die schwingende Saite, berühre einen Knoten und höre, welche Teiltöne beim Zupfen übrig bleiben.',
     'winds-detail': 'Drücke die Ventile oder bewege den Posaunenzug. Verfolge den Luftweg und spiele die Teiltöne bei gleichem Griff.',
-    'woodwinds-detail': 'Vergleiche, wie die Luftsäule in Flöte, Klarinette und konischen Rohren schwingt. Warum klingt beim ersten Überblasen eine Oktave oder eine Duodezime?',
+    'woodwinds-detail': 'Vergleiche, wie die Luftsäule in Querflöte, Blockflöte, Klarinette und konischen Rohren schwingt. Warum klingt beim ersten Überblasen eine Oktave oder eine Duodezime?',
     'percussion-detail': 'Verändere die Fellspannung, vergleiche die Moden eines Klangstabs und höre Schwebungen zwischen zwei Tönen.',
     membrane: 'Membran', bar: 'Klangstab', beats: 'Schwebung', experiments: 'Schlaglabor-Experimente',
     'membrane-detail': 'Ändere Spannung, Durchmesser und Flächenmasse. Tippe auf das Fell, um den Klang am gewählten Anschlagort zu hören.',
@@ -35,7 +35,7 @@ const COPY = {
     'strings-topic': 'STRINGS · HARMONICS', 'winds-topic': 'BRASS · HARMONIC SERIES', 'woodwinds-topic': 'WOODWINDS · OVERBLOWING', 'percussion-topic': 'PERCUSSION · MEMBRANE',
     'strings-detail': 'Shorten the vibrating string, touch a node, and hear which partials remain when you pluck.',
     'winds-detail': 'Press the valves or move the trombone slide. Follow the air path and play the partials at the same fingering.',
-    'woodwinds-detail': 'Compare how the air column vibrates in flutes, clarinets and conical bores. Why does the first overblown note land an octave or a twelfth higher?',
+    'woodwinds-detail': 'Compare how the air column vibrates in the flute, recorder, clarinet and conical bores. Why does the first overblown note land an octave or a twelfth higher?',
     'percussion-detail': 'Change the tension of a drumhead, compare the modes of a bar, and hear beats between two tones.',
     membrane: 'Membrane', bar: 'Bar', beats: 'Beats', experiments: 'Percussion experiments',
     'membrane-detail': 'Change tension, diameter and mass per area. Strike the head at different spots to hear the result.',
@@ -61,7 +61,7 @@ const LABS = {
     graphic: '<path d="M16 43H253m-190 0v48q0 12 12 12h13q12 0 12-12V43m29 0v48q0 12 12 12h13q12 0 12-12V43m27 0v48q0 12 12 12h13q12 0 12-12V43" stroke="#98a799" stroke-width="5"/><path d="M16 43H129v48q0 12 12 12h13q12 0 12-12V43h87" stroke="#286857" stroke-width="5"/><path d="M252 43q12-4 18-14v28q-6-10-18-14Z" fill="#286857"/><path d="M62 24h39m28 0h38m27 0h38" stroke="#a45831" stroke-width="3"/>',
   },
   woodwinds: {
-    load: async () => (await import('./lab-woodwinds.js?v=1.16.2')).mountWoodwindsLab,
+    load: async () => (await import('./lab-woodwinds.js?v=1.17.1')).mountWoodwindsLab,
     graphic: '<path d="M27 29H251M27 61H251" stroke="#286857" stroke-width="2.5"/><path d="M22 30v30" stroke="#986345" stroke-width="4"/><path d="M30 45C52 27 80 27 106 45S154 63 182 45S224 27 248 45" stroke="#83a591" stroke-width="2"/><path d="M24 96L249 73M24 96L249 117" stroke="#286857" stroke-width="2.5"/><path d="M27 96H249" stroke="#90a497" stroke-dasharray="3 5"/>',
   },
   percussion: {

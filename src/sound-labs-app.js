@@ -51,7 +51,7 @@ const COPY = {
 };
 const LABS = {
   strings: {
-    load: async () => (await import('./lab-strings.js?v=1.16.6')).mountStringsLab,
+    load: async () => (await import('./lab-strings.js?v=1.16.7')).mountStringsLab,
     source: ['Flageoletts auf Saiten', 'https://github.com/AdrianArtacho/a09/tree/main/sandbox/flageoletts-saiten'],
     graphic: '<path d="M22 65H262" stroke="#90a497" stroke-dasharray="3 5"/><path d="M22 65Q61 12 102 65T182 65T262 65" stroke="#286857" stroke-width="2.5"/><path d="M22 46v38m240-38v38" stroke="#294940" stroke-width="3"/><g fill="#a45831" stroke="#eaf1e9" stroke-width="2"><circle cx="102" cy="65" r="5"/><circle cx="182" cy="65" r="5"/></g>',
   },

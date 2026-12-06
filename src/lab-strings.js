@@ -7,10 +7,12 @@ const TUNINGS = {
   viola: { name: { de: 'Viola', en: 'Viola' }, strings: [48, 55, 62, 69] },
   cello: { name: { de: 'Violoncello', en: 'Cello' }, strings: [36, 43, 50, 57] },
   bass: { name: { de: 'Kontrabass', en: 'Double bass' }, strings: [28, 33, 38, 43] },
-  guitar: { name: { de: 'Gitarre', en: 'Guitar' }, strings: [40, 45, 50, 55, 59, 64] },
+  guitar: { name: { de: 'Gitarre', en: 'Guitar' }, strings: [40, 45, 50, 55, 59, 64], fretted: true },
 };
 const STRING_KEYS = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, h: 11, b: 11 };
 const MIN_DIVISION = 2, MAX_DIVISION = 12;
+const MAX_STOPPED = 24;
+const NUMBERED_FRETS = new Set([3, 5, 7, 9, 12, 15, 19, 24]);
 
 const COPY = {
   de: {
@@ -23,6 +25,7 @@ const COPY = {
     selectionKeys: letters => `2–12 tippen: Teilung der Saite · ${letters}: Leersaite`,
     guitarKeys: 'E erneut drücken: andere E-Saite.', divisionPending: 'Nach 1: Drücke 0, 1 oder 2.',
     stage: 'Wo schwingt die Saite?', nut: 'Sattel', bridge: 'Steg', finger: 'Greiffinger',
+    fret: n => n ? `${n}. Bund` : 'Leersaite', fretGuide: n => `Schematisches Griffbrett mit Bünden 1 bis ${n}`,
     active: 'aktive Länge', contact: 'Berührung', excited: 'Zupfpunkt',
     base: 'Grundton', partial: 'Tiefster passender Teilton', sound: 'Flageolett',
     spectrum: 'Leersaiten in PolySpectra öffnen',
@@ -43,6 +46,7 @@ const COPY = {
     selectionKeys: letters => `Type 2–12: String divisions · ${letters}: Open string`,
     guitarKeys: 'Press E again for the other E string.', divisionPending: 'After 1: Press 0, 1 or 2.',
     stage: 'Where does the string vibrate?', nut: 'Nut', bridge: 'Bridge', finger: 'Stopping finger',
+    fret: n => n ? `Fret ${n}` : 'Open string', fretGuide: n => `Schematic fretboard with frets 1 to ${n}`,
     active: 'active length', contact: 'Touch point', excited: 'Pluck position',
     base: 'Fundamental', partial: 'Lowest matching partial', sound: 'Harmonic',
     spectrum: 'Open string spectra in PolySpectra',
@@ -58,12 +62,13 @@ const COPY = {
 const gcd = (a, b) => b ? gcd(b, a % b) : a;
 const midiHz = midi => 440 * 2 ** ((midi - 69) / 12);
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
+const activeLengthRatio = semitones => 2 ** (-semitones / 12);
 const MAX_PLAYBACK_HZ = 18000;
 
 export function stringLabState(openMidi, stopped, numerator, denominator) {
   const divisor = gcd(numerator, denominator);
   const partial = denominator / divisor;
-  const active = 2 ** (-stopped / 12);
+  const active = activeLengthRatio(stopped);
   const fromActiveEnd = numerator / denominator;
   const fundamental = midiHz(openMidi) / active;
   const frequency = fundamental * partial;
@@ -123,7 +128,7 @@ export function mountStringsLab(container, { language, play, stop }) {
         <div class="lab-field"><label for="strings-tuning">${t.open}</label><select id="strings-tuning"></select></div>
         <div class="lab-field">
           <label for="strings-stop">${t.stopped} · <output id="strings-stop-value" for="strings-stop"></output></label>
-          <input id="strings-stop" type="range" min="0" max="24" step="1" value="0" aria-describedby="strings-stop-help">
+          <input id="strings-stop" type="range" min="0" max="${MAX_STOPPED}" step="1" value="0" aria-describedby="strings-stop-help">
           <small id="strings-stop-help">${t.semitones}</small>
         </div>
         <fieldset class="lab-field strings-touch">
@@ -150,6 +155,7 @@ export function mountStringsLab(container, { language, play, stop }) {
         <svg id="strings-svg" viewBox="0 0 640 188" role="img" aria-labelledby="strings-stage-title strings-svg-desc">
           <desc id="strings-svg-desc"></desc>
           <rect x="14" y="58" width="612" height="73" rx="9" class="strings-bed"/>
+          <g id="strings-fretboard" visibility="hidden" aria-hidden="true"></g>
           <line x1="${START}" y1="${Y}" x2="${END}" y2="${Y}" class="strings-inactive"/>
           <line id="strings-active-line" y1="${Y}" x2="${END}" y2="${Y}" class="strings-active-line"/>
           <path id="strings-envelope" class="strings-envelope"/>
@@ -217,6 +223,20 @@ export function mountStringsLab(container, { language, play, stop }) {
   let state, frame, generation = 0, divisionPrefix = false;
   const x = t => START + LENGTH * t;
   const activeX = (t, st = state) => x(st.stopPoint + st.active * t);
+  function drawFretboard() {
+    const fretX = fret => x(1 - activeLengthRatio(fret));
+    const board = $('fretboard');
+    board.append(node('rect', { x: START, y: 82, width: fretX(MAX_STOPPED) - START, height: 40, class: 'strings-fretboard-strip' }));
+    for (let fret = 1; fret <= MAX_STOPPED; fret++) {
+      const position = fretX(fret);
+      board.append(node('line', { x1: position, x2: position, y1: 82, y2: 122, class: 'strings-fret' }));
+      if (NUMBERED_FRETS.has(fret)) {
+        const label = node('text', { x: position, y: 48, 'text-anchor': 'middle', class: 'strings-fret-number' });
+        label.textContent = String(fret);
+        board.append(label);
+      }
+    }
+  }
   function wavePath(st, mode, amplitude) {
     const parts = [];
     for (let i = 0; i <= 144; i++) {
@@ -254,6 +274,7 @@ export function mountStringsLab(container, { language, play, stop }) {
   function update() {
     cancelWave();
     const stopped = Number(stopSlider.value);
+    const fretted = TUNINGS[instruments.value].fretted;
     const touchPart = Number(numerator.value), divisions = Number(denominator.value);
     state = stringLabState(Number(tuning.value), stopped, touchPart, divisions);
     const pluck = Number(pluckSlider.value) / 100;
@@ -270,9 +291,11 @@ export function mountStringsLab(container, { language, play, stop }) {
     write('sound', hz(state.frequency) + ' · ≈ ' + pitchName(state.nearest, de) + cents);
     write('active-label', pct(state.active) + ' · ' + t.active);
     const start = x(state.stopPoint), touch = x(state.touchPoint), pluckAt = activeX(pluck);
+    set('fretboard', { visibility: fretted ? 'visible' : 'hidden' });
     set('active-line', { x1: start });
     set('finger', { x1: start, x2: start, visibility: stopped ? 'visible' : 'hidden' });
     set('finger-label', { x: start, visibility: stopped ? 'visible' : 'hidden', 'text-anchor': start < 105 ? 'start' : 'middle' });
+    write('finger-label', fretted ? t.fret(stopped) : t.finger);
     set('touch', { cx: touch });
     set('excite', { d: `M${pluckAt - 6} 69h12l-6 10z` });
     set('hit', { x: start, width: END - start });
@@ -282,7 +305,8 @@ export function mountStringsLab(container, { language, play, stop }) {
       nodes.push(node('circle', { cx: activeX(k / state.partial), cy: Y, r: 3.4, class: 'strings-node' }));
     }
     $('nodes').replaceChildren(...nodes);
-    write('svg-desc', `${t.active}: ${pct(state.active)}; ${t.contact}: ${reduced}; ${t.partial}: ${state.partial}.`);
+    const fretDescription = fretted ? `${t.fretGuide(MAX_STOPPED)}. ${t.fret(stopped)}. ` : '';
+    write('svg-desc', `${fretDescription}${t.active}: ${pct(state.active)}; ${t.contact}: ${reduced}; ${t.partial}: ${state.partial}.`);
   }
   async function pluck(kind) {
     cancelWave();
@@ -459,6 +483,7 @@ export function mountStringsLab(container, { language, play, stop }) {
   });
   refreshTunings();
   refreshFractions();
+  drawFretboard();
   describeShortcuts();
   update();
   return () => {

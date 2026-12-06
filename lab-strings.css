@@ -6,6 +6,7 @@
 .strings-stage svg { display: block; width: 100%; height: auto; margin: 4px 0 0; }
 .strings-stage svg text { fill: var(--ink); font-size: 15px; font-family: var(--sans); }
 .strings-stage svg .strings-length { font-size: 14px; fill: var(--muted); }
+.strings-stage svg .strings-open-note { font-size: 14px; font-style: italic; fill: var(--muted); }
 .strings-stage svg :is(.strings-fret-number, .strings-interval-number) { font-size: 18px; fill: var(--muted); font-variant-numeric: tabular-nums; }
 .strings-bed { fill: #edf2eb; }
 .strings-fretboard-strip { fill: #e0e9df; }

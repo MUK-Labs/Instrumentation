@@ -33,6 +33,7 @@ const COPY = {
     intervals: ['Leersaite', 'kleine Sekunde', 'große Sekunde', 'kleine Terz', 'große Terz', 'reine Quarte', 'Tritonus',
       'reine Quinte', 'kleine Sexte', 'große Sexte', 'kleine Septime', 'große Septime'],
     octave: 'Oktave', twelfth: 'Duodezime', doubleOctave: 'Doppeloktave',
+    alsoOpen: 'auch als Leersaite',
     active: 'aktive Länge', contact: 'Berührung', excited: 'Zupfpunkt',
     base: 'Grundton', partial: 'Tiefster passender Teilton', sound: 'Flageolett',
     spectrum: 'Leersaiten in PolySpectra öffnen',
@@ -58,6 +59,7 @@ const COPY = {
     intervals: ['Open string', 'minor second', 'major second', 'minor third', 'major third', 'perfect fourth', 'tritone',
       'perfect fifth', 'minor sixth', 'major sixth', 'minor seventh', 'major seventh'],
     octave: 'octave', twelfth: 'perfect twelfth', doubleOctave: 'double octave',
+    alsoOpen: 'also playable open',
     active: 'active length', contact: 'Touch point', excited: 'Pluck position',
     base: 'Fundamental', partial: 'Lowest matching partial', sound: 'Harmonic',
     spectrum: 'Open string spectra in PolySpectra',
@@ -196,6 +198,7 @@ export function mountStringsLab(container, { language, play, stop }) {
           <g id="strings-nodes"></g>
           <line id="strings-finger" y1="83" y2="121" class="strings-end"/>
           <text id="strings-finger-label" y="147"></text>
+          <text id="strings-open-label" class="strings-open-note" visibility="hidden"></text>
           <circle id="strings-touch" cy="${Y}" r="7" class="strings-contact"/>
           <path id="strings-excite" class="strings-excite"/>
           <text id="strings-active-label" x="${END}" y="167" text-anchor="end" class="strings-length"></text>
@@ -315,14 +318,17 @@ export function mountStringsLab(container, { language, play, stop }) {
   function update() {
     cancelWave();
     const stopped = Number(stopSlider.value);
-    const fretted = TUNINGS[instruments.value].fretted;
+    const { fretted, strings } = TUNINGS[instruments.value];
     const openMidi = Number(tuning.value);
     const stopLabel = fretted ? t.fret(stopped) : intervalName(stopped, t);
+    const alsoOpen = !fretted && stopped > 0 && strings.includes(openMidi + stopped);
+    const openLabel = !fretted && !stopped ? stopLabel : alsoOpen ? t.alsoOpen : '';
+    const stopDescription = alsoOpen ? `${stopLabel} · ${t.alsoOpen}` : stopLabel;
     const touchPart = Number(numerator.value), divisions = Number(denominator.value);
     state = stringLabState(openMidi, stopped, touchPart, divisions);
     const pluck = Number(pluckSlider.value) / 100;
     write('stop-value', stopped ? '+' + stopped : '0');
-    stopSlider.setAttribute('aria-valuetext', `${stopped} ${t.semitones}${fretted ? '' : ' · ' + stopLabel}`);
+    stopSlider.setAttribute('aria-valuetext', `${stopped} ${t.semitones}${fretted ? '' : ' · ' + stopDescription}`);
     write('pluck-value', pct(pluck));
     pluckSlider.setAttribute('aria-valuetext', pct(pluck));
     const fundamentalPitch = fretted ? pitchName(openMidi + stopped, de) : intervalPitchName(openMidi, stopped, de);
@@ -336,14 +342,18 @@ export function mountStringsLab(container, { language, play, stop }) {
       ? intervalPitchName(openMidi, state.nearest - openMidi, de) : pitchName(state.nearest, de);
     write('sound', hz(state.frequency) + ' · ≈ ' + harmonicPitch + cents);
     write('active-label', pct(state.active) + ' · ' + t.active);
+    set('active-label', { y: fretted ? 167 : 183 });
     const start = x(state.stopPoint), touch = x(state.touchPoint), pluckAt = activeX(pluck);
     set('fretboard', { visibility: fretted ? 'visible' : 'hidden' });
     set('interval-marks', { visibility: fretted ? 'hidden' : 'visible' });
     $('interval-guide').hidden = Boolean(fretted);
     set('active-line', { x1: start });
     set('finger', { x1: start, x2: start, visibility: stopped ? 'visible' : 'hidden' });
-    set('finger-label', { x: start, visibility: stopped ? 'visible' : 'hidden', 'text-anchor': start < 105 ? 'start' : 'middle' });
+    const anchor = start < 105 ? 'start' : 'middle';
+    set('finger-label', { x: start, visibility: stopped ? 'visible' : 'hidden', 'text-anchor': anchor });
     write('finger-label', stopLabel);
+    set('open-label', { x: start, y: stopped ? 165 : 147, visibility: openLabel ? 'visible' : 'hidden', 'text-anchor': anchor });
+    write('open-label', openLabel ? `(${openLabel})` : '');
     set('touch', { cx: touch });
     set('excite', { d: `M${pluckAt - 6} 69h12l-6 10z` });
     set('hit', { x: start, width: END - start });
@@ -354,7 +364,7 @@ export function mountStringsLab(container, { language, play, stop }) {
     }
     $('nodes').replaceChildren(...nodes);
     const scaleDescription = fretted ? `${t.fretGuide(MAX_STOPPED)}.` : t.intervalGuide;
-    write('svg-desc', `${scaleDescription} ${stopLabel}. ${t.active}: ${pct(state.active)}; ${t.contact}: ${reduced}; ${t.partial}: ${state.partial}.`);
+    write('svg-desc', `${scaleDescription} ${stopDescription}. ${t.active}: ${pct(state.active)}; ${t.contact}: ${reduced}; ${t.partial}: ${state.partial}.`);
   }
   async function pluck(kind) {
     cancelWave();

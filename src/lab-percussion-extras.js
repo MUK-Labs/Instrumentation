@@ -45,6 +45,7 @@ const COPY = {
     barSource: 'Zum Stabmodell',
     beatsControls: 'Zwei Frequenzen', beatsIntro: 'Vergleiche 4 Hz Differenz bei 440 Hz und 880 Hz: dieselbe Schwebungsrate, verschieden viele Cent.',
     first: 'Bezugsfrequenz f₁ (Hz)', second: 'Zweite Frequenz f₂ (Hz)', plusHz: '+4 Hz', plusCents: '+50 Cent', unison: 'Gleichklang', double: 'A5 mit +4 Hz', reference: 'A4 mit +4 Hz',
+    beatsKeys: 'Tastenkürzel', beatsKeyHint: 'Außerhalb der Zahlenfelder: ← / → Zweite Frequenz · ↑ / ↓ Bezugsfrequenz (je 1 Hz) · B Beide Töne hören.',
     beatsStage: 'Schwebung und Cent', beatsRate: 'Frequenzdifferenz', beatsCents: 'f₂ relativ zu f₁', beatsRatio: 'Verhältnis f₂/f₁',
     beatsDiagram: 'Positive Amplitudenhülle · Zeit in Sekunden', beatsPlay: 'Beide Töne hören',
     beatsCaveat: 'Die Kurve zeigt die Lautstärkehülle zweier gleich lauter Sinustöne, nicht ihre schnelle Schwingung. Bei größerer Frequenzdifferenz sind einzelne Schwebungen nicht unbedingt hörbar.',
@@ -64,6 +65,7 @@ const COPY = {
     barSource: 'About the bar model',
     beatsControls: 'Two frequencies', beatsIntro: 'Compare a 4 Hz difference at 440 Hz and 880 Hz: the same beat rate, a different interval in cents.',
     first: 'Reference frequency f₁ (Hz)', second: 'Second frequency f₂ (Hz)', plusHz: '+4 Hz', plusCents: '+50 cents', unison: 'Unison', double: 'A5 with +4 Hz', reference: 'A4 with +4 Hz',
+    beatsKeys: 'Keyboard shortcuts', beatsKeyHint: 'Outside the frequency fields: ← / → Second frequency · ↑ / ↓ Reference frequency (1 Hz per step) · B Play both tones.',
     beatsStage: 'Beats and cents', beatsRate: 'Frequency difference', beatsCents: 'f₂ relative to f₁', beatsRatio: 'Ratio f₂/f₁',
     beatsDiagram: 'Positive amplitude envelope · time in seconds', beatsPlay: 'Play both tones',
     beatsCaveat: 'The curve is the loudness envelope of two equal-amplitude sine tones. It omits the rapid wave motion. Widely spaced tones may not produce individually audible beats.',
@@ -300,8 +302,9 @@ function drawBeats(svg, data, copy, format) {
 export function mountBeatsLab(container, { language, play, stop }) {
   const t = COPY[language] ?? COPY.de;
   const format = fmt(language);
-  const state = beatsPrevious.get(container) ?? { f1: 440, f2: 444 };
+  const state = beatsPrevious.get(container) ?? { f1: 440, f2: 444, shortcuts: true };
   beatsPrevious.set(container, state);
+  const doc = container.ownerDocument;
   container.innerHTML = `
     <div class="lab-layout extras-lab">
       <section class="lab-controls" aria-labelledby="beats-control-title">
@@ -312,6 +315,10 @@ export function mountBeatsLab(container, { language, play, stop }) {
         </div>
         <div class="lab-field"><label for="beats-f2">${t.second}</label>
           <input type="number" id="beats-f2" min="40" max="1600" step="any" value="${state.f2}" />
+        </div>
+        <div class="lab-field">
+          <label><input id="beats-shortcuts" type="checkbox" aria-describedby="beats-key-hint"${state.shortcuts ? ' checked' : ''}> ${t.beatsKeys}</label>
+          <p class="lab-note" id="beats-key-hint">${t.beatsKeyHint}</p>
         </div>
         <div class="lab-actions">
           <button class="secondary-button" data-beats-preset="hertz" type="button">${t.plusHz}</button>
@@ -345,6 +352,7 @@ export function mountBeatsLab(container, { language, play, stop }) {
   const panel = container.querySelector('.extras-lab');
   const get = id => panel.querySelector('#' + id);
   const first = get('beats-f1'), second = get('beats-f2');
+  const shortcuts = get('beats-shortcuts'), playButton = get('beats-play');
 
   function refresh() {
     const data = beatsModel(state.f1, state.f2);
@@ -371,10 +379,50 @@ export function mountBeatsLab(container, { language, play, stop }) {
     second.value = preset === 'cents' ? base * 2 ** (50 / 1200) : preset === 'unison' ? base : base + 4;
     change();
   });
-  get('beats-play').addEventListener('click', () => {
+  function listen() {
     void play([{ frequency: state.f1, amplitude: 1 }, { frequency: state.f2, amplitude: 1 }], { duration: 4, attack: .035 });
+  }
+  function describeShortcuts() {
+    if (state.shortcuts) playButton.setAttribute('aria-keyshortcuts', 'B');
+    else playButton.removeAttribute('aria-keyshortcuts');
+  }
+  function handleKey(event) {
+    const { key, target } = event;
+    if (!state.shortcuts || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey
+      || doc.querySelector('dialog[open]')
+      || (target !== doc && target !== doc.body && target !== doc.documentElement && !panel.contains(target))) return;
+    // Let the two number fields keep their caret and spinbutton keys.
+    if (target !== shortcuts && (target?.isContentEditable
+      || target?.closest?.('input, select, textarea, [role="textbox"], [role="spinbutton"]'))) return;
+
+    const secondStep = key === 'ArrowLeft' ? -1 : key === 'ArrowRight' ? 1 : 0;
+    const firstStep = key === 'ArrowDown' ? -1 : key === 'ArrowUp' ? 1 : 0;
+    if (secondStep || firstStep) {
+      if (event.shiftKey) return;
+      event.preventDefault();
+      const input = secondStep ? second : first;
+      const current = secondStep ? state.f2 : state.f1;
+      const next = clamp(current + (secondStep || firstStep), Number(input.min), Number(input.max));
+      if (next !== current) {
+        input.value = String(next);
+        change();
+      }
+    } else if (key.toLowerCase() === 'b') {
+      event.preventDefault();
+      if (!event.repeat) listen();
+    }
+  }
+  shortcuts.addEventListener('change', () => {
+    state.shortcuts = shortcuts.checked;
+    describeShortcuts();
   });
+  doc.addEventListener('keydown', handleKey);
+  playButton.addEventListener('click', listen);
   get('beats-stop').addEventListener('click', stop);
+  describeShortcuts();
   refresh();
-  return stop;
+  return () => {
+    doc.removeEventListener('keydown', handleKey);
+    stop();
+  };
 }

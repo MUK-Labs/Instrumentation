@@ -77,8 +77,8 @@ const WOODWIND_REFERENCES = [
 ];
 const PERCUSSION = {
   membrane: async () => (await import('./lab-percussion.js?v=1.11.0')).mountPercussionLab,
-  bar: async () => (await import('./lab-percussion-extras.js?v=1.16.10')).mountBarLab,
-  beats: async () => (await import('./lab-percussion-extras.js?v=1.16.10')).mountBeatsLab,
+  bar: async () => (await import('./lab-percussion-extras.js?v=1.16.11')).mountBarLab,
+  beats: async () => (await import('./lab-percussion-extras.js?v=1.16.11')).mountBeatsLab,
 };
 
 const $ = id => document.getElementById(id);

@@ -9,6 +9,8 @@ const TUNINGS = {
   bass: { name: { de: 'Kontrabass', en: 'Double bass' }, strings: [28, 33, 38, 43] },
   guitar: { name: { de: 'Gitarre', en: 'Guitar' }, strings: [40, 45, 50, 55, 59, 64] },
 };
+const STRING_KEYS = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, h: 11, b: 11 };
+const MIN_DIVISION = 2, MAX_DIVISION = 12;
 
 const COPY = {
   de: {
@@ -17,7 +19,9 @@ const COPY = {
     touch: 'Leicht berühren', numerator: 'Knotennummer', denominator: 'Teilung der Saite',
     fractionNote: 'Vom Sattel oder Greiffinger aus in Richtung Steg gemessen.',
     pluck: 'Zupfpunkt', pluckHint: 'Klicke in die Grafik, um an dieser Stelle ein Flageolett zu zupfen. Der Regler setzt denselben Punkt.',
-    keys: 'Tastenkürzel', keyHint: '← / → Fest greifen · ↑ / ↓ Zupfpunkt',
+    keys: 'Tastenkürzel', motionKeys: '← / → Knotennummer · ↑ / ↓ Fest greifen · Z / X Zupfpunkt',
+    selectionKeys: letters => `2–12 tippen: Teilung der Saite · ${letters}: Leersaite`,
+    guitarKeys: 'E erneut drücken: andere E-Saite.', divisionPending: 'Nach 1: Drücke 0, 1 oder 2.',
     stage: 'Wo schwingt die Saite?', nut: 'Sattel', bridge: 'Steg', finger: 'Greiffinger',
     active: 'aktive Länge', contact: 'Berührung', excited: 'Zupfpunkt',
     base: 'Grundton', partial: 'Tiefster passender Teilton', sound: 'Flageolett',
@@ -35,7 +39,9 @@ const COPY = {
     touch: 'Touch lightly', numerator: 'Node number', denominator: 'String divisions',
     fractionNote: 'Measured from the nut or stopping finger toward the bridge.',
     pluck: 'Pluck position', pluckHint: 'Click the diagram to pluck a harmonic at that position. The slider sets the same point.',
-    keys: 'Keyboard shortcuts', keyHint: '← / → Stop the string · ↑ / ↓ Pluck position',
+    keys: 'Keyboard shortcuts', motionKeys: '← / → Node number · ↑ / ↓ Stop the string · Z / X Pluck position',
+    selectionKeys: letters => `Type 2–12: String divisions · ${letters}: Open string`,
+    guitarKeys: 'Press E again for the other E string.', divisionPending: 'After 1: Press 0, 1 or 2.',
     stage: 'Where does the string vibrate?', nut: 'Nut', bridge: 'Bridge', finger: 'Stopping finger',
     active: 'active length', contact: 'Touch point', excited: 'Pluck position',
     base: 'Fundamental', partial: 'Lowest matching partial', sound: 'Harmonic',
@@ -133,8 +139,10 @@ export function mountStringsLab(container, { language, play, stop }) {
           <input id="strings-pluck" type="range" min="5" max="95" step="1" value="20">
         </div>
         <div class="lab-field">
-          <label><input id="strings-shortcuts" type="checkbox" aria-describedby="strings-key-hint" checked> ${t.keys}</label>
-          <p class="lab-note" id="strings-key-hint">${t.keyHint}</p>
+          <label><input id="strings-shortcuts" type="checkbox" aria-describedby="strings-motion-keys strings-selection-keys" checked> ${t.keys}</label>
+          <p class="lab-note" id="strings-motion-keys">${t.motionKeys}</p>
+          <p class="lab-note" id="strings-selection-keys"></p>
+          <div class="lab-note" id="strings-division-status" role="status"></div>
         </div>
       </section>
       <section class="lab-stage strings-stage" aria-labelledby="strings-stage-title">
@@ -194,16 +202,18 @@ export function mountStringsLab(container, { language, play, stop }) {
   const instruments = $('instrument'), tuning = $('tuning'), stopSlider = $('stop');
   const denominator = $('denominator'), numerator = $('numerator'), pluckSlider = $('pluck');
   const svg = $('svg'), hit = $('hit'), shortcuts = $('shortcuts');
+  const selects = [instruments, tuning, numerator, denominator];
+  const detectOpenSelect = win.CSS?.supports?.('selector(select:open)');
   const listeners = [];
   function on(el, name, fn) {
     el.addEventListener(name, fn);
     listeners.push(() => el.removeEventListener(name, fn));
   }
   for (const [id, model] of Object.entries(TUNINGS)) instruments.append(option(id, model.name[de ? 'de' : 'en']));
-  for (let n = 2; n <= 12; n++) denominator.append(option(n));
+  for (let n = MIN_DIVISION; n <= MAX_DIVISION; n++) denominator.append(option(n));
   denominator.value = '4';
 
-  let state, frame, generation = 0;
+  let state, frame, generation = 0, divisionPrefix = false;
   const x = t => START + LENGTH * t;
   const activeX = (t, st = state) => x(st.stopPoint + st.active * t);
   function wavePath(st, mode, amplitude) {
@@ -223,7 +233,10 @@ export function mountStringsLab(container, { language, play, stop }) {
     });
   }
   function refreshTunings() {
-    tuning.replaceChildren(...TUNINGS[instruments.value].strings.map(midi => option(midi, pitchName(midi, de))));
+    const names = TUNINGS[instruments.value].strings.map(midi => [midi, pitchName(midi, de)]);
+    tuning.replaceChildren(...names.map(([midi, name]) => option(midi, name)));
+    const letters = [...new Set(names.map(([, name]) => name[0]))].join(' / ');
+    write('selection-keys', t.selectionKeys(letters) + (instruments.value === 'guitar' ? '. ' + t.guitarKeys : ''));
     refreshSpectrum();
   }
   function refreshFractions() {
@@ -314,38 +327,116 @@ export function mountStringsLab(container, { language, play, stop }) {
     write('status', '');
     update();
   }
-  function describeShortcuts() {
-    stopSlider.setAttribute('aria-describedby', shortcuts.checked ? 'strings-stop-help strings-key-hint' : 'strings-stop-help');
-    if (shortcuts.checked) pluckSlider.setAttribute('aria-describedby', 'strings-key-hint');
-    else pluckSlider.removeAttribute('aria-describedby');
+  function changeTuning() {
+    refreshSpectrum();
+    change();
   }
-  function handleKey(event) {
-    if (!shortcuts.checked || event.defaultPrevented || event.isComposing
-      || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || doc.querySelector('dialog[open]')) return;
-    const { key, target } = event;
-    const slider = key === 'ArrowLeft' || key === 'ArrowRight' ? stopSlider
-      : key === 'ArrowUp' || key === 'ArrowDown' ? pluckSlider : null;
-    if (!slider || (target !== doc && target !== doc.body && target !== doc.documentElement && !container.contains(target))) return;
-    if (target !== stopSlider && target !== pluckSlider && (target?.isContentEditable
-      || target?.closest?.('input, select, textarea, [role="textbox"], [role="slider"], [role="combobox"]'))) return;
+  function changeDivision() {
+    refreshFractions();
+    change();
+  }
+  function describeShortcuts() {
+    for (const [control, keyHint, help] of [
+      [stopSlider, 'strings-motion-keys', 'strings-stop-help'],
+      [pluckSlider, 'strings-motion-keys'],
+      [numerator, 'strings-motion-keys'],
+      [denominator, 'strings-selection-keys'],
+      [tuning, 'strings-selection-keys'],
+    ]) {
+      const description = [help, shortcuts.checked && keyHint].filter(Boolean).join(' ');
+      if (description) control.setAttribute('aria-describedby', description);
+      else control.removeAttribute('aria-describedby');
+    }
+  }
+  function setDivisionPrefix(pending = false) {
+    if (divisionPrefix === pending) return;
+    divisionPrefix = pending;
+    write('division-status', pending ? t.divisionPending : '');
+  }
+  function selectDivision(digit) {
+    if (digit === 1 && !divisionPrefix) {
+      setDivisionPrefix(true);
+      return;
+    }
+    const value = divisionPrefix && digit <= 2 ? 10 + digit : digit || 10;
+    setDivisionPrefix();
+    if (value >= MIN_DIVISION && value <= MAX_DIVISION && value !== Number(denominator.value)) {
+      denominator.value = String(value);
+      changeDivision();
+    }
+  }
 
-    // At a limit, prevent a focused slider from moving along the other axis.
-    event.preventDefault();
-    const direction = key === 'ArrowRight' || key === 'ArrowUp' ? 1 : -1;
+  function stepSlider(slider, direction) {
     const current = slider.valueAsNumber;
     const next = clamp(current + direction * Number(slider.step), Number(slider.min), Number(slider.max));
     if (current === next) return;
     slider.valueAsNumber = next;
     change();
   }
+  function handleKey(event) {
+    const { target } = event;
+    const key = event.key.toLowerCase();
+    const labSelect = selects.includes(target);
+    if (!shortcuts.checked || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey
+      || doc.querySelector('dialog[open]')
+      || (target !== doc && target !== doc.body && target !== doc.documentElement && !container.contains(target))
+      || (labSelect && detectOpenSelect && target.matches(':open'))
+      || (!labSelect && target !== stopSlider && target !== pluckSlider && target !== shortcuts
+        && (target?.isContentEditable || target?.closest?.('input, select, textarea, [role="textbox"], [role="slider"], [role="combobox"]')))) {
+      setDivisionPrefix();
+      return;
+    }
+    if (key === 'shift') return;
+    if (/^[0-9]$/.test(key)) {
+      event.preventDefault();
+      if (!event.repeat) selectDivision(Number(key));
+      return;
+    }
+    setDivisionPrefix();
+    if (key === 'arrowleft' || key === 'arrowright') {
+      event.preventDefault();
+      const current = Number(numerator.value);
+      const knot = clamp(current + (key === 'arrowleft' ? -1 : 1), 1, Number(denominator.value) - 1);
+      if (knot !== current) {
+        numerator.value = String(knot);
+        change();
+      }
+      return;
+    }
+    // Keep vertical navigation native when a dropdown has keyboard focus.
+    if (!labSelect && (key === 'arrowup' || key === 'arrowdown')) {
+      event.preventDefault();
+      stepSlider(stopSlider, key === 'arrowup' ? 1 : -1);
+      return;
+    }
+    if (key === 'z' || key === 'x') {
+      event.preventDefault();
+      stepSlider(pluckSlider, key === 'z' ? -1 : 1);
+      return;
+    }
+    if (!Object.hasOwn(STRING_KEYS, key)) return;
+    const matching = TUNINGS[instruments.value].strings.filter(midi => midi % 12 === STRING_KEYS[key]);
+    if (!matching.length) return;
+    event.preventDefault();
+    if (event.repeat) return;
+    const current = Number(tuning.value);
+    const next = matching[(matching.indexOf(current) + 1) % matching.length];
+    if (next !== current) {
+      tuning.value = String(next);
+      changeTuning();
+    }
+  }
   on(instruments, 'change', () => { refreshTunings(); change(); });
-  on(tuning, 'change', () => { refreshSpectrum(); change(); });
+  on(tuning, 'change', changeTuning);
   on(stopSlider, 'input', change);
-  on(denominator, 'change', () => { refreshFractions(); change(); });
+  on(denominator, 'change', changeDivision);
   on(numerator, 'change', change);
   on(pluckSlider, 'input', change);
-  on(shortcuts, 'change', describeShortcuts);
+  on(shortcuts, 'change', () => { setDivisionPrefix(); describeShortcuts(); });
   on(doc, 'keydown', handleKey);
+  on(doc, 'pointerdown', () => setDivisionPrefix());
+  on(doc, 'focusin', () => setDivisionPrefix());
+  on(win, 'blur', () => setDivisionPrefix());
   on($('play-base'), 'click', () => pluck('base'));
   on($('play-harmonic'), 'click', () => pluck('harmonic'));
   on($('stop-audio'), 'click', () => { stop(); cancelWave(); write('status', ''); });

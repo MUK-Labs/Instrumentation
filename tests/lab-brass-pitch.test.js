@@ -39,3 +39,14 @@ test('the dot shares the selected partial tick at both extremes of the rail', ()
     assert.match(figure, /P1 · Fundamental/);
   }
 });
+
+test('a woodwind ladder labels the next resonance without adding unavailable even modes', () => {
+  const figure = renderBrassPitchLadder({
+    fundamental: 262, partial: 3, partialNumbers: [1, 3, 5, 7],
+    minFrequency: 200, maxFrequency: 262 * 16,
+  });
+  assert.ok(figure.includes('data-partial="3"'));
+  assert.ok(figure.includes('>P3</text>'));
+  assert.ok(!figure.includes('data-partial="2"'));
+  assert.ok(figure.includes('data-current-partial="3"'));
+});

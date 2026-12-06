@@ -40,17 +40,19 @@ function pitchReadout(frequency, language, copy) {
     <span class="brass-pitch-cents" title="${copy.residual}">${residual}<span aria-hidden="true"> ¢</span><span class="sr-only"> ${copy.residual}</span></span>`;
 }
 
-export function renderBrassPitchLadder({ fundamental, partial, count, minFrequency, maxFrequency, language = 'de' }) {
+export function renderBrassPitchLadder({
+  fundamental, partial, count, partialNumbers, minFrequency, maxFrequency, language = 'de',
+}) {
   const copy = COPY[language] ?? COPY.de;
   const railX = 37;
   const top = 8;
   const bottom = 164;
   const yFor = frequency => (bottom - brassPitchLadderPosition(frequency, minFrequency, maxFrequency) * (bottom - top)).toFixed(2);
-  const ticks = Array.from({ length: count }, (_, index) => {
-    const n = index + 1;
+  const numbers = partialNumbers ?? Array.from({ length: count }, (_, index) => index + 1);
+  const ticks = numbers.map(n => {
     const y = yFor(fundamental * n);
-    const octave = Number.isInteger(Math.log2(n));
-    return `<line class="brass-pitch-tick${octave ? ' brass-pitch-octave' : ''}" data-partial="${n}" x1="${octave ? railX - 10 : railX - 5}" x2="${octave ? railX + 10 : railX + 5}" y1="${y}" y2="${y}" />${octave
+    const labelled = n === numbers[1] || Number.isInteger(Math.log2(n));
+    return `<line class="brass-pitch-tick${labelled ? ' brass-pitch-octave' : ''}" data-partial="${n}" x1="${labelled ? railX - 10 : railX - 5}" x2="${labelled ? railX + 10 : railX + 5}" y1="${y}" y2="${y}" />${labelled
       ? `<text class="brass-pitch-octave-label" x="${railX - 14}" y="${y}" dominant-baseline="middle" text-anchor="end">P${n}</text>`
       : ''}`;
   }).join('');

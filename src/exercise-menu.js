@@ -1,4 +1,4 @@
-import { exerciseUrl } from './exercise-routes.js?v=1.14.0';
+import { exerciseUrl } from './exercise-routes.js?v=1.16.0';
 
 const GROUPS = [
   ['notation', ['spot']],
@@ -7,7 +7,7 @@ const GROUPS = [
   ['harmonics', ['harmonics-judge', 'harmonics-set']],
   ['explore', ['sound-labs', 'orchestra']],
 ];
-const LAB_VIEWS = new Set(['lab-strings', 'lab-winds', 'lab-percussion']);
+const LAB_VIEWS = new Set(['lab-strings', 'lab-winds', 'lab-woodwinds', 'lab-percussion']);
 
 const COPY = {
   de: {

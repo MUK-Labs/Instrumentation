@@ -1,43 +1,49 @@
-import { createExerciseMenu } from './exercise-menu.js?v=1.14.0';
+import { createExerciseMenu } from './exercise-menu.js?v=1.16.0';
 import { createFullscreenControl, fullscreenOffered } from './fullscreen-control.js?v=1.9.1';
 import { loadState } from './session.js?v=1.3.0';
 import { createLabAudio } from './lab-audio.js?v=1.11.0';
 
 const COPY = {
   de: {
-    skip: 'Zum Klanglabor', overview: 'Übersicht', strings: 'Saitenlabor', winds: 'Ventillabor', percussion: 'Schlaglabor',
+    skip: 'Zum Klanglabor', overview: 'Übersicht', strings: 'Saitenlabor', winds: 'Ventillabor', woodwinds: 'Rohrlabor', percussion: 'Schlaglabor',
     orchestra: 'Orchesterbesetzungen',
     series: 'KLANGLABORE', title: 'Wie Instrumente klingen',
-    description: 'Zupfe eine Saite, verfolge den Luftweg durch Ventile und Züge oder spanne ein Trommelfell. Verändere etwas und vergleiche, was du siehst und hörst.',
+    description: 'Zupfe eine Saite, erkunde die Luftsäule in Blasinstrumenten oder spanne ein Trommelfell. Verändere etwas und vergleiche, was du siehst und hörst.',
     models: 'Die Klänge werden aus vereinfachten akustischen Modellen erzeugt.', open: 'Labor öffnen',
-    'strings-topic': 'SAITEN · FLAGEOLETTS', 'winds-topic': 'BLECHBLÄSER · NATURTONREIHE', 'percussion-topic': 'SCHLAGWERK · MEMBRAN',
+    'strings-topic': 'SAITEN · FLAGEOLETTS', 'winds-topic': 'BLECHBLÄSER · NATURTONREIHE', 'woodwinds-topic': 'HOLZBLÄSER · ÜBERBLASEN', 'percussion-topic': 'SCHLAGWERK · MEMBRAN',
     'strings-detail': 'Verkürze die schwingende Saite, berühre einen Knoten und höre, welche Teiltöne beim Zupfen übrig bleiben.',
     'winds-detail': 'Drücke die Ventile oder bewege den Posaunenzug. Verfolge den Luftweg und spiele die Teiltöne bei gleichem Griff.',
+    'woodwinds-detail': 'Vergleiche, wie die Luftsäule in Flöte, Klarinette und konischen Rohren schwingt. Warum klingt beim ersten Überblasen eine Oktave oder eine Duodezime?',
     'percussion-detail': 'Verändere die Fellspannung, vergleiche die Moden eines Klangstabs und höre Schwebungen zwischen zwei Tönen.',
     membrane: 'Membran', bar: 'Klangstab', beats: 'Schwebung', experiments: 'Schlaglabor-Experimente',
     'membrane-detail': 'Ändere Spannung, Durchmesser und Flächenmasse. Tippe auf das Fell, um den Klang am gewählten Anschlagort zu hören.',
     'bar-detail': 'Verändere Länge und Dicke eines freien Stabs und vergleiche seine Biegemoden.',
     'beats-detail': 'Höre zwei dicht benachbarte Frequenzen und vergleiche die Schwebungsrate in Hertz mit dem Intervall in Cent.',
     source: 'Unterrichtsmaterial:', atlas: 'Originalgrafiken (PDF)', restricted: 'GitHub-Zugriff erforderlich',
+    woodwindPipes: 'Zylinder, Konus und stehende Wellen (UNSW)', woodwindRegisters: 'Registerklappe der Klarinette (UNSW)',
+    woodwindAcoustics: 'Zur Akustik der Holzbläser (Acoustics Today, PDF)', woodwindNotes: 'Modell und Quellen zum Rohrlabor',
     stringReference: 'Saitenschwingungen und Obertöne (UNSW)', soundBlocked: 'Audio ist in diesem Browserfenster nicht verfügbar.',
     error: 'Das Labor konnte nicht geladen werden. Lade die Seite bitte neu.',
     practice: 'Flageoletts üben', allLabs: 'Klanglabore',
   },
   en: {
-    skip: 'Skip to sound lab', overview: 'Overview', strings: 'String lab', winds: 'Valve lab', percussion: 'Percussion lab',
+    skip: 'Skip to sound lab', overview: 'Overview', strings: 'String lab', winds: 'Valve lab', woodwinds: 'Woodwind lab', percussion: 'Percussion lab',
     orchestra: 'Orchestral forces',
     series: 'SOUND LABS', title: 'How instruments make sound',
-    description: 'Pluck a string, trace the air through brass tubing, or tighten a drumhead. Change one thing and compare what you see and hear.',
+    description: 'Pluck a string, explore the vibrating air inside wind instruments, or tighten a drumhead. Change one thing and compare what you see and hear.',
     models: 'The sounds are synthesized from simplified acoustic models.', open: 'Open lab',
-    'strings-topic': 'STRINGS · HARMONICS', 'winds-topic': 'BRASS · HARMONIC SERIES', 'percussion-topic': 'PERCUSSION · MEMBRANE',
+    'strings-topic': 'STRINGS · HARMONICS', 'winds-topic': 'BRASS · HARMONIC SERIES', 'woodwinds-topic': 'WOODWINDS · OVERBLOWING', 'percussion-topic': 'PERCUSSION · MEMBRANE',
     'strings-detail': 'Shorten the vibrating string, touch a node, and hear which partials remain when you pluck.',
     'winds-detail': 'Press the valves or move the trombone slide. Follow the air path and play the partials at the same fingering.',
+    'woodwinds-detail': 'Compare how the air column vibrates in flutes, clarinets and conical bores. Why does the first overblown note land an octave or a twelfth higher?',
     'percussion-detail': 'Change the tension of a drumhead, compare the modes of a bar, and hear beats between two tones.',
     membrane: 'Membrane', bar: 'Bar', beats: 'Beats', experiments: 'Percussion experiments',
     'membrane-detail': 'Change tension, diameter and mass per area. Strike the head at different spots to hear the result.',
     'bar-detail': 'Change the length and thickness of a free bar and compare its bending modes.',
     'beats-detail': 'Listen to two close frequencies and compare the beat rate in hertz with the interval in cents.',
     source: 'Teaching material:', atlas: 'Original diagrams (PDF)', restricted: 'GitHub access required',
+    woodwindPipes: 'Cylinders, cones and standing waves (UNSW)', woodwindRegisters: 'Clarinet register vent (UNSW)',
+    woodwindAcoustics: 'The Acoustics of Woodwind (Acoustics Today, PDF)', woodwindNotes: 'Woodwind lab model and sources',
     stringReference: 'Vibrating strings and harmonics (UNSW)', soundBlocked: 'Audio is unavailable in this browser window.',
     error: 'The lab could not be loaded. Please reload the page.',
     practice: 'Practise harmonics', allLabs: 'Sound labs',
@@ -50,15 +56,25 @@ const LABS = {
     graphic: '<path d="M22 65H262" stroke="#90a497" stroke-dasharray="3 5"/><path d="M22 65Q61 12 102 65T182 65T262 65" stroke="#286857" stroke-width="2.5"/><path d="M22 46v38m240-38v38" stroke="#294940" stroke-width="3"/><g fill="#a45831" stroke="#eaf1e9" stroke-width="2"><circle cx="102" cy="65" r="5"/><circle cx="182" cy="65" r="5"/></g>',
   },
   winds: {
-    load: async () => (await import('./lab-winds.js?v=1.15.4')).mountWindsLab,
+    load: async () => (await import('./lab-winds.js?v=1.16.0')).mountWindsLab,
     source: ['Blasinstrumente und Mikrotöne', 'https://github.com/AdrianArtacho/a09/tree/main/sandbox/blasinstrumente-mikrotoene'],
     graphic: '<path d="M16 43H253m-190 0v48q0 12 12 12h13q12 0 12-12V43m29 0v48q0 12 12 12h13q12 0 12-12V43m27 0v48q0 12 12 12h13q12 0 12-12V43" stroke="#98a799" stroke-width="5"/><path d="M16 43H129v48q0 12 12 12h13q12 0 12-12V43h87" stroke="#286857" stroke-width="5"/><path d="M252 43q12-4 18-14v28q-6-10-18-14Z" fill="#286857"/><path d="M62 24h39m28 0h38m27 0h38" stroke="#a45831" stroke-width="3"/>',
+  },
+  woodwinds: {
+    load: async () => (await import('./lab-woodwinds.js?v=1.16.0')).mountWoodwindsLab,
+    graphic: '<path d="M27 29H251M27 61H251" stroke="#286857" stroke-width="2.5"/><path d="M22 30v30" stroke="#986345" stroke-width="4"/><path d="M30 45C52 27 80 27 106 45S154 63 182 45S224 27 248 45" stroke="#83a591" stroke-width="2"/><path d="M24 96L249 73M24 96L249 117" stroke="#286857" stroke-width="2.5"/><path d="M27 96H249" stroke="#90a497" stroke-dasharray="3 5"/>',
   },
   percussion: {
     source: ['Schlaginstrumente: Klang, Stimmung und Mikrotonalität', 'https://github.com/AdrianArtacho/a09/tree/main/sandbox/schlaginstrumente-mikrotoene'],
     graphic: '<circle cx="141" cy="62" r="46" stroke="#286857" stroke-width="3"/><circle cx="141" cy="62" r="25" stroke="#83a591" stroke-width="1.5"/><circle cx="141" cy="62" r="12" stroke="#83a591" stroke-width="1.5"/><path d="M95 62h92m-46-46v92" stroke="#90a497" stroke-dasharray="3 5"/><circle cx="159" cy="45" r="6" fill="#a45831" stroke="#eaf1e9" stroke-width="2"/>',
   },
 };
+const WOODWIND_REFERENCES = [
+  ['woodwindPipes', 'https://newt.phys.unsw.edu.au/jw/pipes.html'],
+  ['woodwindRegisters', 'https://www.phys.unsw.edu.au/jw/clarinetacoustics.html#register'],
+  ['woodwindAcoustics', 'https://phys.unsw.edu.au/jw/reprints/Wolfe_AT2018.pdf'],
+  ['woodwindNotes', 'https://github.com/MUK-Labs/Instrumentation/blob/main/docs/woodwind-acoustics.md'],
+];
 const PERCUSSION = {
   membrane: async () => (await import('./lab-percussion.js?v=1.11.0')).mountPercussionLab,
   bar: async () => (await import('./lab-percussion-extras.js?v=1.11.0')).mountBarLab,
@@ -125,13 +141,23 @@ function renderSources(text) {
     link.rel = 'noopener';
     footer.append(link);
   }
-  if (lab) {
+  if (lab && LABS[lab].source) {
     const atlas = document.createElement('a');
     atlas.href = LABS[lab].source[1].replace('/tree/', '/blob/') + '/exports/Grafikatlas.pdf';
     atlas.textContent = `${text.atlas} · ${text.restricted}`;
     atlas.target = '_blank';
     atlas.rel = 'noopener';
     footer.append(atlas);
+  }
+  if (lab === 'woodwinds') {
+    for (const [label, href] of WOODWIND_REFERENCES) {
+      const link = document.createElement('a');
+      link.textContent = text[label];
+      link.href = href;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      footer.append(link);
+    }
   }
   if (lab === 'strings') {
     const reference = document.createElement('a');
@@ -191,11 +217,12 @@ async function render() {
   try {
     const mount = await (lab === 'percussion' ? PERCUSSION[experiment] : LABS[lab].load)();
     if (version !== turn) return;
-    const windOptions = lab === 'winds' ? {
-      instrument: new URLSearchParams(location.search).get('brass'),
+    const instrumentParam = lab === 'winds' ? 'brass' : lab === 'woodwinds' ? 'tube' : null;
+    const windOptions = instrumentParam ? {
+      instrument: new URLSearchParams(location.search).get(instrumentParam),
       onInstrumentChange(instrument) {
         const url = new URL(location.href);
-        url.searchParams.set('brass', instrument);
+        url.searchParams.set(instrumentParam, instrument);
         window.history.replaceState(window.history.state, '', url);
       },
     } : {};

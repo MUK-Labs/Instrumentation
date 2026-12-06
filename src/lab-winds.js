@@ -2,7 +2,7 @@ import { noteName } from './instruments.js';
 import { BRASS_INSTRUMENTS, brassResonance } from './lab-brass-model.js?v=1.12.0';
 import { renderBrassDiagram, updateBrassDiagram } from './lab-brass-diagram.js?v=1.12.0';
 import { brassKeyAction, SLIDE_MAX } from './lab-brass-keys.js?v=1.15.4';
-import { renderBrassPitchLadder } from './lab-brass-pitch.js?v=1.15.4';
+import { renderBrassPitchLadder } from './lab-brass-pitch.js?v=1.16.0';
 import { polySpectraUrl } from './lab-spectra.js?v=1.13.0';
 
 const PARTIAL_COUNT = 16;

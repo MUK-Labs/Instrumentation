@@ -1,0 +1,51 @@
+.woodwind-instruments { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .65rem; }
+.woodwind-instruments button { min-height: 38px; }
+.woodwind-instruments button[aria-pressed="true"] { border-color: #3a8b79; background: #e2f1e9; color: #174940; }
+
+.woodwind-partials {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: .3rem;
+  margin-top: .65rem;
+}
+.woodwind-partials button { min-width: 0; min-height: 36px; padding: 0; font-variant-numeric: tabular-nums; }
+.woodwind-partials button[aria-pressed="true"] { background: #176f61; border-color: #176f61; color: #fff; }
+.woodwind-partials button:disabled {
+  border-style: dashed;
+  color: #5e6b65;
+  background: #f3f4f0;
+  opacity: 1;
+}
+
+.woodwind-keyboard { margin-top: .7rem; }
+.woodwind-keyboard label { display: inline-flex; gap: .4rem; align-items: center; font-size: .85rem; font-weight: 650; }
+.woodwind-keyboard .lab-note { margin-top: .2rem; }
+.woodwind-length-control { margin-top: .85rem; padding-top: .75rem; border-top: 1px solid var(--lab-border); }
+.woodwind-length-control label, .woodwind-length-limits { display: flex; justify-content: space-between; gap: .75rem; }
+.woodwind-length-limits { color: var(--muted); font-size: .73rem; }
+#woodwind-reset-length { margin-top: .55rem; }
+
+.woodwind-visuals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(5.5rem, 19%, 8.5rem);
+  gap: clamp(.45rem, 1.3vw, 1rem);
+  align-items: start;
+}
+.woodwind-view { min-width: 0; }
+.woodwind-view .woodwind-metrics dt { font-size: .76rem; color: var(--muted); }
+.woodwind-view .woodwind-metrics dd { font-weight: 650; }
+#woodwind-detune { color: var(--muted); font-size: .7rem; font-weight: 400; }
+#woodwind-detune:empty, .woodwind-playing:empty { display: none; }
+.woodwind-sounding #woodwind-pitch-ladder .brass-pitch-ladder { outline: 1px solid #62a693; }
+.woodwind-playing { margin: .55rem 0 0; font-size: .8rem; color: #174940; }
+.woodwind-explanation { color: var(--ink); margin-top: .95rem; }
+.woodwind-footnote { margin-top: .55rem; }
+.woodwind-links { margin: .2rem 0 0; }
+
+@media (721px <= width <= 1000px) {
+  .woodwind-partials { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 500px) {
+  .woodwind-partials { gap: .2rem; }
+  .woodwind-view .woodwind-metrics { grid-template-columns: minmax(0, 1fr); }
+}

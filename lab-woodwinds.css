@@ -25,6 +25,17 @@
 .woodwind-length-limits { color: var(--muted); font-size: .73rem; }
 #woodwind-reset-length { margin-top: .55rem; }
 
+.woodwind-stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .45rem .8rem;
+  margin-bottom: 9px;
+}
+.woodwind-stage .woodwind-stage-head h2 { margin-bottom: 0; }
+.woodwind-stage-head button { min-height: 38px; }
+
 .woodwind-visuals {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(5.5rem, 19%, 8.5rem);

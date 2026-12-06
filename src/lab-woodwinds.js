@@ -109,7 +109,10 @@ export function mountWoodwindsLab(container, { language, play, stop, instrument,
         </div>
       </section>
       <section class="lab-stage woodwind-stage" aria-labelledby="woodwind-bore">
-        <h2 id="woodwind-bore"></h2>
+        <div class="woodwind-stage-head">
+          <h2 id="woodwind-bore"></h2>
+          <button class="primary-button" type="button" id="woodwind-compare" aria-describedby="woodwind-compare-help">${copy.compare}</button>
+        </div>
         <div class="woodwind-visuals">
           <div class="woodwind-view">
             <div id="woodwind-diagram"></div>
@@ -124,7 +127,6 @@ export function mountWoodwindsLab(container, { language, play, stop, instrument,
         <div class="lab-actions woodwind-actions">
           <button class="secondary-button" type="button" id="woodwind-play-base">${copy.playBase}</button>
           <button class="secondary-button" type="button" id="woodwind-play-overblown">${copy.playOverblown}</button>
-          <button class="primary-button" type="button" id="woodwind-compare" aria-describedby="woodwind-compare-help">${copy.compare}</button>
           <button class="secondary-button" type="button" id="woodwind-stop">${copy.stop}</button>
         </div>
         <p class="lab-note" id="woodwind-compare-help">${copy.compareHelp}</p>

@@ -35,6 +35,7 @@ const COPY = {
     barControls: 'Maße und Biegemode', barIntro: 'Ändere die Länge oder Dicke. Höre dieselbe Biegemode vor und nach der Änderung.',
     base: 'Erste Biegemode des Referenzstabs (Hz)', length: 'Längenverhältnis L/L₀', thickness: 'Dickenverhältnis h/h₀',
     selectMode: 'Biegemode', elastic: n => n + '. Biegemode', barReset: 'Referenzmaße', quarterLength: 'Kürzer: +50 Cent',
+    barKeys: 'Tastenkürzel', barKeyHint: '← / → Länge · ↑ / ↓ Dicke · 1–4 Biegemode · M Modellton hören. Umschalt + Pfeil: größere Schritte.',
     barStage: 'Freier, gleichförmiger Stab', barPitch: 'Modellfrequenz', barShift: 'Gegenüber dem Referenzstab',
     barPlay: 'Modellton hören', barOriginal: 'Referenzton hören', stop: 'Stopp',
     barDiagram: 'Biegeprofil der gewählten Mode', nodal: 'Punkte: Knoten ohne Auslenkung.',
@@ -53,6 +54,7 @@ const COPY = {
     barControls: 'Dimensions and bending mode', barIntro: 'Change the length or thickness. Compare the same bending mode before and after the change.',
     base: 'Reference bar’s first bending mode (Hz)', length: 'Length ratio L/L₀', thickness: 'Thickness ratio h/h₀',
     selectMode: 'Bending mode', elastic: n => `Bending mode ${n}`, barReset: 'Reference dimensions', quarterLength: 'Shorten: +50 cents',
+    barKeys: 'Keyboard shortcuts', barKeyHint: '← / → Length · ↑ / ↓ Thickness · 1–4 Bending mode · M Play model tone. Shift + arrow: larger steps.',
     barStage: 'Free uniform bar', barPitch: 'Model frequency', barShift: 'Compared with the reference bar',
     barPlay: 'Play model tone', barOriginal: 'Play reference tone', stop: 'Stop',
     barDiagram: 'Bending profile of the selected mode', nodal: 'Dots: nodes with zero displacement.',
@@ -131,8 +133,9 @@ function setNumber(input, minimum, maximum, previous) {
 export function mountBarLab(container, { language, play, stop }) {
   const t = COPY[language] ?? COPY.de;
   const format = fmt(language);
-  const state = barPrevious.get(container) ?? { base: 220, length: 1, thickness: 1, mode: 1 };
+  const state = barPrevious.get(container) ?? { base: 220, length: 1, thickness: 1, mode: 1, shortcuts: true };
   barPrevious.set(container, state);
+  const doc = container.ownerDocument;
   container.innerHTML = `
     <div class="lab-layout extras-lab">
       <section class="lab-controls" aria-labelledby="bar-control-title">
@@ -149,6 +152,10 @@ export function mountBarLab(container, { language, play, stop }) {
         </div>
         <div class="lab-field"><label for="bar-mode">${t.selectMode}</label>
           <select id="bar-mode">${BETA.map((_, i) => `<option value="${i+1}">${t.elastic(i+1)}</option>`).join('')}</select>
+        </div>
+        <div class="lab-field">
+          <label><input id="bar-shortcuts" type="checkbox" aria-describedby="bar-key-hint"${state.shortcuts ? ' checked' : ''}> ${t.barKeys}</label>
+          <p class="lab-note" id="bar-key-hint">${t.barKeyHint}</p>
         </div>
         <div class="lab-actions">
           <button type="button" class="secondary-button" id="bar-reset">${t.barReset}</button>
@@ -186,6 +193,9 @@ export function mountBarLab(container, { language, play, stop }) {
   const length = get('bar-length');
   const thickness = get('bar-thickness');
   const mode = get('bar-mode');
+  const shortcuts = get('bar-shortcuts');
+  const playButton = get('bar-play');
+  const detectOpenSelect = doc.defaultView.CSS?.supports?.('selector(select:open)');
   mode.value = state.mode;
   function refresh() {
     const data = barModel(state.base, state.length, state.thickness, state.mode);
@@ -209,25 +219,67 @@ export function mountBarLab(container, { language, play, stop }) {
   for (const control of [base, length, thickness]) control.addEventListener('input', change);
   base.addEventListener('change', () => { change(); base.value = state.base; });
   mode.addEventListener('change', change);
-  for (const slider of [length, thickness]) slider.addEventListener('keydown', event => {
-    if (!['ArrowLeft', 'ArrowDown', 'ArrowRight', 'ArrowUp'].includes(event.key)) return;
-    const delta = ['ArrowLeft', 'ArrowDown'].includes(event.key) ? -1 : 1;
-    slider.value = clamp(+slider.value + delta * (event.shiftKey ? .01 : .001), .8, 1.2);
-    event.preventDefault();
-    change();
-  });
   get('bar-reset').addEventListener('click', () => { length.value = thickness.value = 1; change(); });
   get('bar-quarter').addEventListener('click', () => { length.value = BAR_QUARTER_TONE_LENGTH; thickness.value = 1; change(); });
   function listen(reference = false) {
     const data = reference ? barModel(state.base, 1, 1, state.mode) : barModel(state.base, state.length, state.thickness, state.mode);
     void play([{ frequency: data.frequency, amplitude: 1, decay: .42 }], { duration: 1.55, attack: .008 });
   }
-  get('bar-play').addEventListener('click', () => listen());
+  function describeShortcuts() {
+    for (const control of [length, thickness, mode]) {
+      if (state.shortcuts) control.setAttribute('aria-describedby', 'bar-key-hint');
+      else control.removeAttribute('aria-describedby');
+    }
+    if (state.shortcuts) playButton.setAttribute('aria-keyshortcuts', 'M');
+    else playButton.removeAttribute('aria-keyshortcuts');
+  }
+  function handleKey(event) {
+    const { key, target } = event;
+    if (!state.shortcuts || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey
+      || doc.querySelector('dialog[open]')
+      || (target !== doc && target !== doc.body && target !== doc.documentElement && !panel.contains(target))
+      || (target === mode && detectOpenSelect && mode.matches(':open'))) return;
+    if (target !== length && target !== thickness && target !== mode && target !== shortcuts
+      && (target?.isContentEditable || target?.closest?.('input, select, textarea, [role="textbox"], [role="slider"], [role="combobox"]'))) return;
+
+    const slider = key === 'ArrowLeft' || key === 'ArrowRight' ? length
+      : key === 'ArrowUp' || key === 'ArrowDown' ? thickness : null;
+    if (slider) {
+      if (target === mode) return; // Keep native arrow navigation on the mode menu.
+      event.preventDefault();
+      const direction = key === 'ArrowRight' || key === 'ArrowUp' ? 1 : -1;
+      const current = slider.valueAsNumber;
+      const next = clamp(current + direction * (event.shiftKey ? .01 : .001), Number(slider.min), Number(slider.max));
+      if (current !== next) {
+        slider.valueAsNumber = next;
+        change();
+      }
+    } else if (/^[1-4]$/.test(key)) {
+      event.preventDefault();
+      if (mode.value !== key) {
+        mode.value = key;
+        change();
+      }
+    } else if (key.toLowerCase() === 'm') {
+      event.preventDefault();
+      if (!event.repeat) listen();
+    }
+  }
+  shortcuts.addEventListener('change', () => {
+    state.shortcuts = shortcuts.checked;
+    describeShortcuts();
+  });
+  doc.addEventListener('keydown', handleKey);
+  playButton.addEventListener('click', () => listen());
   get('bar-diagram-play').addEventListener('click', () => listen());
   get('bar-original').addEventListener('click', () => listen(true));
   get('bar-stop').addEventListener('click', stop);
+  describeShortcuts();
   refresh();
-  return stop;
+  return () => {
+    doc.removeEventListener('keydown', handleKey);
+    stop();
+  };
 }
 
 function drawBeats(svg, data, copy, format) {

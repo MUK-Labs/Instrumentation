@@ -25,7 +25,7 @@ const TEXT = {
     controls: 'Resonanzen und Rohrlänge', modes: 'Resonanzen', mode: n => `P${n} · ${n}. Teilton`, absent: n => `P${n} · keine Resonanz im Modell`,
     oddOnly: 'Im idealen Klarinettenrohr gibt es nur ungerade Resonanzen: P1, P3, P5 …',
     all: 'Das Rohrmodell hat bei jedem ganzzahligen Vielfachen des Grundtons eine Resonanz.',
-    keys: 'Tastenkürzel', keyHint: '↑ ↓ Resonanz wechseln und hören · ← kürzer, → länger · Zahlentasten wählen P1–P10 (0 = P10) · Leertaste wiederholt',
+    keys: 'Tastenkürzel', keyHint: '↑ ↓ Resonanz wechseln und hören · ← kürzer, → länger · F Grundton · O erstes Überblasen · Zahlentasten wählen P1–P10 (0 = P10) · Leertaste wiederholt',
     length: 'Wirksame Rohrlänge', shorter: 'Kürzer', longer: 'Länger', reset: 'Auf klingend C4 zurücksetzen',
     lengthHint: 'Die Länge steht für die schwingende Luftsäule. Ein offenes Tonloch kann sie verkürzen; der Regler bildet keine Griffe nach.',
     start: 'Grundton · P1', selected: 'Gewählter Klangton', next: 'Erstes Überblasen',
@@ -53,7 +53,7 @@ const TEXT = {
     controls: 'Resonances and tube length', modes: 'Resonances', mode: n => `P${n} · partial ${n}`, absent: n => `P${n} · no resonance in the model`,
     oddOnly: 'The ideal clarinet bore has only odd resonances: P1, P3, P5 …',
     all: 'This tube model has a resonance at each whole-number multiple of the fundamental.',
-    keys: 'Keyboard shortcuts', keyHint: '↑ ↓ step and play a resonance · ← shorter, → longer · number keys select P1–P10 (0 = P10) · Space replays',
+    keys: 'Keyboard shortcuts', keyHint: '↑ ↓ step and play a resonance · ← shorter, → longer · F fundamental · O first overblown pitch · number keys select P1–P10 (0 = P10) · Space replays',
     length: 'Effective tube length', shorter: 'Shorter', longer: 'Longer', reset: 'Reset to sounding C4',
     lengthHint: 'This is the length of the vibrating air column. Opening a tone hole can shorten it; the slider does not model fingerings.',
     start: 'Fundamental · P1', selected: 'Selected sounding pitch', next: 'First overblown pitch',
@@ -147,6 +147,9 @@ export function mountWoodwindsLab(container, { language, play, stop, instrument,
   const instrumentButtons = Array.from(container.querySelectorAll('[data-woodwind-instrument]'));
   const partialButtons = Array.from(container.querySelectorAll('[data-woodwind-partial]'));
   const slider = get('length');
+  const shortcutToggle = get('shortcuts');
+  const playBase = get('play-base');
+  const playOverblown = get('play-overblown');
   let data;
   let revision = 0;
   let timer;
@@ -239,6 +242,13 @@ export function mountWoodwindsLab(container, { language, play, stop, instrument,
     render();
   }
 
+  function describePlaybackShortcuts() {
+    for (const [button, key] of [[playBase, 'F'], [playOverblown, 'O']]) {
+      if (settings.shortcuts) button.setAttribute('aria-keyshortcuts', key);
+      else button.removeAttribute('aria-keyshortcuts');
+    }
+  }
+
   function handleKey(event) {
     if (!settings.shortcuts || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey
       || doc.querySelector('dialog[open]')) return;
@@ -247,8 +257,11 @@ export function mountWoodwindsLab(container, { language, play, stop, instrument,
     const lengthStep = key === 'ArrowLeft' ? -1 : key === 'ArrowRight' ? 1 : 0;
     const modeStep = key === 'ArrowDown' ? -1 : key === 'ArrowUp' ? 1 : 0;
     const arrow = lengthStep || modeStep;
-    if (target === slider ? !arrow : target?.isContentEditable
-      || target?.closest?.('input, select, textarea, [role="textbox"], [role="slider"], [role="combobox"]')) return;
+    const letter = key.toLowerCase();
+    const playbackPartial = letter === 'f' ? 1 : letter === 'o' ? data.nextPartial : 0;
+    const ownsKey = (target === slider && (arrow || playbackPartial)) || (target === shortcutToggle && playbackPartial);
+    if (!ownsKey && (target?.isContentEditable
+      || target?.closest?.('input, select, textarea, [role="textbox"], [role="slider"], [role="combobox"]'))) return;
 
     // Consume arrows even at a limit, so a focused slider cannot move on a resonance key.
     if (arrow) event.preventDefault();
@@ -256,9 +269,13 @@ export function mountWoodwindsLab(container, { language, play, stop, instrument,
       setLength(Number((settings.lengthRatio + lengthStep * LENGTH_STEP).toFixed(2)));
       return;
     }
+    if (!arrow && event.repeat) {
+      if (playbackPartial) event.preventDefault();
+      return;
+    }
     let partial;
     if (modeStep) partial = data.series[settings.modeIndex + modeStep];
-    else if (event.repeat) return;
+    else if (playbackPartial) partial = playbackPartial;
     else if (/^[0-9]$/.test(key)) partial = Number(key) || 10;
     else if ((key === ' ' || key === 'Spacebar') && !target?.closest?.(INTERACTIVE)) partial = data.partial;
     if (!data.series.includes(partial)) return;
@@ -283,18 +300,20 @@ export function mountWoodwindsLab(container, { language, play, stop, instrument,
 
   slider.addEventListener('input', () => setLength(Number(slider.value)));
   get('reset-length').addEventListener('click', () => setLength(1));
-  get('shortcuts').addEventListener('change', event => {
-    settings.shortcuts = event.target.checked;
+  shortcutToggle.addEventListener('change', () => {
+    settings.shortcuts = shortcutToggle.checked;
+    describePlaybackShortcuts();
     render();
   });
-  get('play-base').addEventListener('click', () => audition([1]));
-  get('play-overblown').addEventListener('click', () => audition([data.nextPartial]));
+  playBase.addEventListener('click', () => audition([1]));
+  playOverblown.addEventListener('click', () => audition([data.nextPartial]));
   get('compare').addEventListener('click', () => audition([1, data.nextPartial]));
   get('stop').addEventListener('click', cancelAudio);
   const pauseWhenHidden = () => { if (doc.hidden) cancelAudio(); };
   doc.addEventListener('keydown', handleKey);
   doc.addEventListener('visibilitychange', pauseWhenHidden);
   win.addEventListener('pagehide', cancelAudio);
+  describePlaybackShortcuts();
   render();
 
   return {

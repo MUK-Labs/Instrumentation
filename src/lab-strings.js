@@ -19,7 +19,7 @@ const COPY = {
     touch: 'Leicht berühren', numerator: 'Knotennummer', denominator: 'Teilung der Saite',
     fractionNote: 'Vom Sattel oder Greiffinger aus in Richtung Steg gemessen.',
     pluck: 'Zupfpunkt', pluckHint: 'Klicke in die Grafik, um an dieser Stelle ein Flageolett zu zupfen. Der Regler setzt denselben Punkt.',
-    keys: 'Tastenkürzel', motionKeys: '← / → Knotennummer · ↑ / ↓ Fest greifen · N / M Zupfpunkt · Z Flageolett zupfen',
+    keys: 'Tastenkürzel', motionKeys: '← / → Fest greifen · ↑ / ↓ Knotennummer · N / M Zupfpunkt · Z Flageolett zupfen',
     selectionKeys: letters => `2–12 tippen: Teilung der Saite · ${letters}: Leersaite`,
     guitarKeys: 'E erneut drücken: andere E-Saite.', divisionPending: 'Nach 1: Drücke 0, 1 oder 2.',
     stage: 'Wo schwingt die Saite?', nut: 'Sattel', bridge: 'Steg', finger: 'Greiffinger',
@@ -39,7 +39,7 @@ const COPY = {
     touch: 'Touch lightly', numerator: 'Node number', denominator: 'String divisions',
     fractionNote: 'Measured from the nut or stopping finger toward the bridge.',
     pluck: 'Pluck position', pluckHint: 'Click the diagram to pluck a harmonic at that position. The slider sets the same point.',
-    keys: 'Keyboard shortcuts', motionKeys: '← / → Node number · ↑ / ↓ Stop the string · N / M Pluck position · Z Play harmonic',
+    keys: 'Keyboard shortcuts', motionKeys: '← / → Stop the string · ↑ / ↓ Node number · N / M Pluck position · Z Play harmonic',
     selectionKeys: letters => `Type 2–12: String divisions · ${letters}: Open string`,
     guitarKeys: 'Press E again for the other E string.', divisionPending: 'After 1: Press 0, 1 or 2.',
     stage: 'Where does the string vibrate?', nut: 'Nut', bridge: 'Bridge', finger: 'Stopping finger',
@@ -398,18 +398,18 @@ export function mountStringsLab(container, { language, play, stop }) {
     setDivisionPrefix();
     if (key === 'arrowleft' || key === 'arrowright') {
       event.preventDefault();
+      stepSlider(stopSlider, key === 'arrowright' ? 1 : -1);
+      return;
+    }
+    // Keep vertical navigation native on the other dropdowns.
+    if ((!labSelect || target === numerator) && (key === 'arrowup' || key === 'arrowdown')) {
+      event.preventDefault();
       const current = Number(numerator.value);
-      const knot = clamp(current + (key === 'arrowleft' ? -1 : 1), 1, Number(denominator.value) - 1);
+      const knot = clamp(current + (key === 'arrowup' ? 1 : -1), 1, Number(denominator.value) - 1);
       if (knot !== current) {
         numerator.value = String(knot);
         change();
       }
-      return;
-    }
-    // Keep vertical navigation native when a dropdown has keyboard focus.
-    if (!labSelect && (key === 'arrowup' || key === 'arrowdown')) {
-      event.preventDefault();
-      stepSlider(stopSlider, key === 'arrowup' ? 1 : -1);
       return;
     }
     if (key === 'n' || key === 'm') {

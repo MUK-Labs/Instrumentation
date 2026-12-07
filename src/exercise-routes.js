@@ -12,6 +12,7 @@ const ROUTES = {
   'sound-labs': ['sound-labs.html'],
   orchestra: ['orchestra.html'],
   'horn-history': ['horn-history.html'],
+  multiphonics: ['multiphonics.html'],
   'lab-strings': ['sound-labs.html', { lab: 'strings' }],
   'lab-winds': ['sound-labs.html', { lab: 'winds' }],
   'lab-woodwinds': ['sound-labs.html', { lab: 'woodwinds' }],

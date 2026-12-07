@@ -1,4 +1,4 @@
-import { createExerciseMenu } from './exercise-menu.js?v=1.17.0';
+import { createExerciseMenu } from './exercise-menu.js?v=1.18.0';
 import { createFullscreenControl, fullscreenOffered } from './fullscreen-control.js?v=1.9.1';
 import { loadState } from './session.js?v=1.3.0';
 import { createLabAudio } from './lab-audio.js?v=1.11.0';
@@ -22,6 +22,7 @@ const COPY = {
     source: 'Unterrichtsmaterial:', atlas: 'Originalgrafiken (PDF)', restricted: 'GitHub-Zugriff erforderlich',
     woodwindPipes: 'Zylinder, Konus und stehende Wellen (UNSW)', woodwindRegisters: 'Registerklappe der Klarinette (UNSW)',
     woodwindAcoustics: 'Zur Akustik der Holzbläser (Acoustics Today, PDF)', woodwindNotes: 'Modell und Quellen zum Rohrlabor',
+    multiphonics: 'Multiphonics: Griffbilder und Hörbeispiele',
     stringReference: 'Saitenschwingungen und Obertöne (UNSW)', soundBlocked: 'Audio ist in diesem Browserfenster nicht verfügbar.',
     error: 'Das Labor konnte nicht geladen werden. Lade die Seite bitte neu.',
     practice: 'Flageoletts üben', allLabs: 'Klanglabore',
@@ -44,6 +45,7 @@ const COPY = {
     source: 'Teaching material:', atlas: 'Original diagrams (PDF)', restricted: 'GitHub access required',
     woodwindPipes: 'Cylinders, cones and standing waves (UNSW)', woodwindRegisters: 'Clarinet register vent (UNSW)',
     woodwindAcoustics: 'The Acoustics of Woodwind (Acoustics Today, PDF)', woodwindNotes: 'Woodwind lab model and sources',
+    multiphonics: 'Multiphonics: fingerings and recordings',
     stringReference: 'Vibrating strings and harmonics (UNSW)', soundBlocked: 'Audio is unavailable in this browser window.',
     error: 'The lab could not be loaded. Please reload the page.',
     practice: 'Practise harmonics', allLabs: 'Sound labs',
@@ -150,6 +152,10 @@ function renderSources(text) {
     footer.append(atlas);
   }
   if (lab === 'woodwinds') {
+    const guide = document.createElement('a');
+    guide.href = menu.href('multiphonics');
+    guide.textContent = text.multiphonics;
+    footer.append(guide);
     for (const [label, href] of WOODWIND_REFERENCES) {
       const link = document.createElement('a');
       link.textContent = text[label];

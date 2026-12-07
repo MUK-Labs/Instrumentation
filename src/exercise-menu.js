@@ -1,11 +1,11 @@
-import { exerciseUrl } from './exercise-routes.js?v=1.17.0';
+import { exerciseUrl } from './exercise-routes.js?v=1.18.0';
 
 const GROUPS = [
   ['notation', ['spot']],
   ['range', ['range-judge', 'range-set']],
   ['transposition', ['interval', 'written-to-sounding', 'sounding-to-written']],
   ['harmonics', ['harmonics-judge', 'harmonics-set']],
-  ['explore', ['sound-labs', 'orchestra', 'horn-history']],
+  ['explore', ['sound-labs', 'orchestra', 'horn-history', 'multiphonics']],
 ];
 const LAB_VIEWS = new Set(['lab-strings', 'lab-winds', 'lab-woodwinds', 'lab-percussion']);
 
@@ -25,6 +25,7 @@ const COPY = {
       'sound-labs': ['Klanglabore', 'Zupfe eine Saite, schalte Ventile und stimme ein Trommelfell.'],
       orchestra: ['Orchesterbesetzungen', 'Vergleiche, welche Instrumente in verschiedenen Werken spielen.'],
       'horn-history': ['Hörner im Wandel', 'Vom Naturhorn über die ersten Ventile zum Doppelhorn.'],
+      multiphonics: ['Multiphonics', 'Griffbilder, Hörbeispiele und Notationshinweise für Mehrklänge.'],
     },
   },
   en: {
@@ -42,6 +43,7 @@ const COPY = {
       'sound-labs': ['Sound labs', 'Pluck a string, switch valves and tune a drumhead.'],
       orchestra: ['Orchestral forces', 'Compare which instruments play in different works.'],
       'horn-history': ['Horns through time', 'From the natural horn and early valves to the double horn.'],
+      multiphonics: ['Multiphonics', 'Find fingerings, recordings and notation advice by instrument.'],
     },
   },
 };

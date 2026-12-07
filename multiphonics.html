@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173f43">
+  <meta name="description" content="Kuratierte Griffbilder, Klangbeispiele und Hinweise zur Notation von Multiphonics, nach Instrument und Material gefiltert.">
+  <title>Instrumentation · Multiphonics</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css?v=1.6.0">
+  <link rel="stylesheet" href="./exercise-menu.css?v=1.9.1">
+  <link rel="stylesheet" href="./sound-labs.css?v=1.16.0">
+  <link rel="stylesheet" href="./multiphonics.css?v=1.18.0">
+</head>
+<body class="lab-page mp-page">
+  <a class="skip-link" href="#mp-title" data-copy="skip">Zu Multiphonics</a>
+  <main class="lab-shell">
+    <header class="lab-header">
+      <div class="lab-top">
+        <a id="mp-home" href="./index.html" class="lab-home"><img src="./icon.svg" alt="" width="24" height="24">Instrumentation</a>
+        <div class="exercise-menu-tools">
+          <button type="button" class="exercise-menu-button" id="exercise-menu-button">Übungen</button>
+          <button type="button" class="exercise-menu-button exercise-fullscreen-button" id="fullscreen-button" aria-label="Vollbild" title="Vollbild">
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3.5 8V3.5H8m4 0h4.5V8m0 4v4.5H12m-4 0H3.5V12" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"/></svg>
+            <span data-fullscreen-label>Vollbild</span>
+          </button>
+          <button type="button" id="mp-language" class="language-button" aria-label="Switch to English">EN</button>
+        </div>
+      </div>
+      <nav class="lab-tabs" aria-label="Erkunden" id="mp-nav">
+        <a id="mp-lab" href="./sound-labs.html?lab=woodwinds" data-copy="lab">Rohrlabor</a>
+        <a id="mp-current" href="./multiphonics.html" aria-current="page">Multiphonics</a>
+      </nav>
+    </header>
+
+    <div class="lab-intro">
+      <p class="lab-kicker" data-copy="kicker">ERWEITERTE SPIELTECHNIK · QUELLEN &amp; HÖRAUFGABE</p>
+      <h1 id="mp-title" tabindex="-1">Multiphonics</h1>
+      <p data-copy="intro">Wie findest du einen Mehrklang, der zu deiner Partitur passt? Suche nach Instrument, Griffbildern und Aufnahmen oder beginne mit der kurzen Höraufgabe.</p>
+    </div>
+    <nav id="mp-jumps" class="mp-jumps" aria-label="Auf dieser Seite">
+      <a href="#mp-directory" data-copy="directory">Ressourcenkatalog</a>
+      <a href="#mp-exercise" data-copy="exercise">Höraufgabe</a>
+      <a href="#mp-writing" data-copy="writing">Für die Partitur</a>
+    </nav>
+
+    <section class="mp-directory" id="mp-directory" aria-labelledby="mp-directory-title">
+      <div class="lab-stage mp-filter-panel">
+        <h2 id="mp-directory-title" data-copy="directory">Ressourcenkatalog</h2>
+        <form id="mp-filters">
+          <div class="mp-field mp-search-field">
+            <label for="mp-search" data-copy="search">Suche</label>
+            <input id="mp-search" type="search" maxlength="120" autocomplete="off" placeholder="z. B. Bassklarinette, Roche, Kingma">
+          </div>
+          <div class="mp-field">
+            <label for="mp-instrument" data-copy="instrument">Instrument oder Familie</label>
+            <select id="mp-instrument"></select>
+          </div>
+          <div class="mp-field">
+            <label for="mp-type" data-copy="type">Material</label>
+            <select id="mp-type"></select>
+          </div>
+          <label class="mp-open-only"><input id="mp-open" type="checkbox"> <span data-copy="openOnly">Nur frei zugänglich</span></label>
+          <button type="button" id="mp-reset" class="secondary-button" data-copy="reset">Filter zurücksetzen</button>
+        </form>
+        <p id="mp-result-count" class="lab-note" role="status"></p>
+      </div>
+      <div id="mp-results"></div>
+    </section>
+
+    <section class="lab-stage mp-teaching" id="mp-exercise" aria-labelledby="mp-exercise-title">
+      <h2 id="mp-exercise-title" data-copy="exerciseTitle">Höraufgabe: Zwei Griffe, zwei Einsätze</h2>
+      <p data-copy="exercisePrompt">Öffne in der Q-Phonics-Tabelle die Sopransaxophon-Beispiele Q.S.01 und Q.S.02. Höre beide: Welchen würdest du für einen leisen, ruhigen Klang wählen, welchen für einen deutlich artikulierten Einsatz?</p>
+      <p><a href="https://q-phonics.com/en/multiphonics-table" target="_blank" rel="noopener" data-copy="qPhonics">Zur Q-Phonics-Tabelle ↗</a></p>
+      <details>
+        <summary data-copy="reveal">Einen Lösungsvorschlag anzeigen</summary>
+        <p data-copy="exerciseAnswer">Q.S.01 ist mit langsamer Ansprache und p bis mp beschrieben. Q.S.02 spricht schneller an und erlaubt laut Tabelle auch schnelle Artikulation. Vergleiche danach die Spalten für klingende und transponiert notierte Tonhöhen.</p>
+      </details>
+    </section>
+
+    <section class="lab-stage mp-teaching" id="mp-writing" aria-labelledby="mp-writing-title">
+      <h2 id="mp-writing-title" data-copy="writing">Für die Partitur</h2>
+      <dl class="mp-methods">
+        <div><dt data-copy="fingered">Gegriffene Mehrklänge</dt><dd data-copy="fingeredNote">Ein spezieller Griff und der passende Ansatz lassen mehrere Tonhöhen zugleich hervortreten. Griffsystem und Instrumentengröße müssen zur Quelle passen.</dd></div>
+        <div><dt data-copy="sung">Spielen und singen</dt><dd data-copy="sungNote">Die gesungene Stimme kommt zum gespielten Ton hinzu. Kennzeichne beide Stimmen getrennt. Das ist eine eigene Technik, keine alternative Grifftabelle.</dd></div>
+        <div><dt data-copy="string">Mehrklänge auf einer Saite</dt><dd data-copy="stringNote">Eine bestimmte Berührungsstelle kann mehrere Teiltöne derselben Saite hörbar machen. Das unterscheidet sich vom Doppelgriff auf zwei Saiten und vom einzelnen Flageolett.</dd></div>
+      </dl>
+      <p data-copy="checklist">Gib den Griff in der Stimme oder in einer Legende an und beschreibe die gewünschte Dynamik. Markiere, ob Tonhöhen klingend oder notiert sind. Prüfe mit der Spielerin oder dem Spieler auch den Übergang von und zu den Nachbartönen.</p>
+      <p class="lab-note"><a href="https://www.phys.unsw.edu.au/jw/musFAQ.html#multiphonics" target="_blank" rel="noopener" data-copy="acoustics">Hintergrund zu Mehrklängen bei Blasinstrumenten (UNSW Music Acoustics) ↗</a></p>
+    </section>
+    <p id="fullscreen-status" class="exercise-fullscreen-status" role="status" hidden></p>
+  </main>
+  <noscript><p class="noscript">Bitte JavaScript für den filterbaren Katalog aktivieren. Enable JavaScript for the filterable directory.</p></noscript>
+  <script type="module" src="./src/multiphonics-app.js?v=1.18.0"></script>
+</body>
+</html>

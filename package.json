@@ -1,6 +1,6 @@
 {
   "name": "instrumentation",
-  "version": "1.17.2",
+  "version": "1.18.0",
   "private": true,
   "type": "module",
   "description": "Notation exercises, sound labs, and an orchestral forces explorer",

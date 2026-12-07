@@ -71,6 +71,8 @@ The diagrams and sounds illustrate simplified models. The audio is synthesized l
 
 Open **Übungen → Erkunden → Hörner im Wandel** for the [short lesson on horn history](https://muk-labs.github.io/Instrumentation/horn-history.html), or follow the lesson link from the F horn in Ventillabor. The lesson compares natural horn crooks, hand technique, early valves, the Vienna horn and the double horn.
 
+Open **Übungen → Erkunden → Multiphonics** or follow the link from Rohrlabor for the [Multiphonics guide](https://muk-labs.github.io/Instrumentation/multiphonics.html), a browsable collection of fingering charts, recordings and notation advice.
+
 ## Enter the transposed note
 
 Open Settings → **Transposition practice** or follow the link on a transposition question. Choose [written → sounding](https://muk-labs.github.io/Instrumentation/note-entry.html?direction=written-to-sounding) or [sounding → written](https://muk-labs.github.io/Instrumentation/note-entry.html?direction=sounding-to-written). The given pitch stays on the left, and the answer staff starts empty. Click or tap a line or space, or focus the staff and use ↑/↓ to move the note and ←/→ to choose ♭, ♮ or ♯. Press Enter to check. The feedback distinguishes an enharmonic spelling from a different pitch or octave.
